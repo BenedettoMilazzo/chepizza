@@ -32,7 +32,24 @@
             </div>
             <div class="mb-3">
               <label class="form-label" for="password">Password</label>
-              <input id="password" type="password" class="form-control" formControlName="password" autocomplete="current-password" />
+              <div class="password-field">
+                <input
+                  id="password"
+                  class="form-control"
+                  formControlName="password"
+                  autocomplete="current-password"
+                  [type]="showPassword ? 'text' : 'password'"
+                />
+                <button
+                  type="button"
+                  class="password-field__toggle"
+                  (click)="togglePasswordVisibility()"
+                  [attr.aria-label]="showPassword ? 'Nascondi password' : 'Mostra password'"
+                  [attr.aria-pressed]="showPassword"
+                >
+                  <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
+                </button>
+              </div>
               <div class="invalid-feedback d-block" *ngIf="form.controls.password.touched && form.controls.password.invalid">
                 Password obbligatoria (min. 6 caratteri).
               </div>

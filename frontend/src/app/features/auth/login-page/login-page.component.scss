@@ -1,5 +1,51 @@
+@import 'styles/variables';
+
 :host {
   display: block;
+}
+
+.password-field {
+  position: relative;
+
+  .form-control {
+    padding-right: 2.85rem;
+  }
+
+  &__toggle {
+    position: absolute;
+    right: 0.35rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: $color-muted;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: $color-ink;
+      background: rgba($color-ink, 0.06);
+      outline: none;
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 0.15rem rgba($color-brand, 0.25);
+    }
+
+    i {
+      font-size: 1.15rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+  }
 }
 
 .auth-divider {

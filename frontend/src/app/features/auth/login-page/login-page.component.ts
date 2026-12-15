@@ -15,6 +15,8 @@ export class LoginPageComponent implements OnInit {
 
   submitting = false;
   error: string | null = null;
+  /** Show password in clear text when true. */
+  showPassword = false;
   /** null = loading config; true/false after settings resolve */
   googleEnabled: boolean | null = null;
   recaptchaEnabled = false;
@@ -91,6 +93,10 @@ export class LoginPageComponent implements OnInit {
     } catch {
       this.googleEnabled = false;
     }
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
   }
 
   submit(): void {
