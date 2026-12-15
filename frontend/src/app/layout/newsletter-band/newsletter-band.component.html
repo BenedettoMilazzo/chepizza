@@ -1,0 +1,51 @@
+<section class="newsletter-band" *ngIf="visible" [class.has-bg]="!!config.bg_image">
+  <div
+    class="newsletter-band__bg"
+    *ngIf="config.bg_image"
+    [style.backgroundImage]="'url(' + config.bg_image + ')'"
+    aria-hidden="true"
+  ></div>
+  <div class="container container-narrow">
+    <div class="newsletter-band__inner">
+      <div class="newsletter-band__copy">
+        <p class="newsletter-band__eyebrow" *ngIf="config.eyebrow">{{ config.eyebrow }}</p>
+        <h2 class="newsletter-band__title">{{ config.title }}</h2>
+        <p class="newsletter-band__subtitle" *ngIf="config.subtitle">{{ config.subtitle }}</p>
+      </div>
+
+      <div class="newsletter-band__form-wrap" *ngIf="!done; else successTpl">
+        <form class="newsletter-band__form" (submit)="submit($event)">
+          <div class="newsletter-band__row">
+            <label class="visually-hidden" for="newsletter-email">Email</label>
+            <input
+              id="newsletter-email"
+              type="email"
+              class="newsletter-band__input"
+              name="email"
+              [(ngModel)]="email"
+              [placeholder]="config.placeholder || 'La tua email'"
+              autocomplete="email"
+              required
+            />
+            <button type="submit" class="newsletter-band__btn theme-btn" [disabled]="submitting">
+              <span *ngIf="!submitting">{{ config.button_label || 'Iscriviti' }}</span>
+              <span *ngIf="submitting">Invio…</span>
+            </button>
+          </div>
+          <label class="newsletter-band__consent">
+            <input type="checkbox" [(ngModel)]="consent" name="consent" />
+            <span>{{ config.privacy_text }}</span>
+          </label>
+          <p class="newsletter-band__error" *ngIf="error" role="alert">{{ error }}</p>
+        </form>
+      </div>
+
+      <ng-template #successTpl>
+        <div class="newsletter-band__success" role="status">
+          <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+          <p>{{ config.success_message || 'Iscrizione completata!' }}</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</section>

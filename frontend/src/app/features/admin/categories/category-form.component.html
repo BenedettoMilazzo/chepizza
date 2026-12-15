@@ -1,0 +1,59 @@
+<div class="admin-page-head">
+  <div>
+    <a routerLink="/admin/categorie" class="admin-page-head__back"><i class="bi bi-arrow-left"></i> Torna alle categorie</a>
+    <h1 class="admin-page-title h3 admin-page-head__title">
+      <i class="bi bi-tags"></i>
+      <span>{{ isEdit ? 'Modifica categoria' : 'Nuova categoria' }}</span>
+    </h1>
+    <p class="admin-page-head__sub">Nome, slug e ordine di visualizzazione nel menu.</p>
+  </div>
+</div>
+
+<app-loading-spinner *ngIf="loading"></app-loading-spinner>
+<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+<form class="admin-card p-3 p-md-4" [formGroup]="form" (ngSubmit)="submit()" *ngIf="!loading" novalidate>
+  <h2 class="admin-section-title"><i class="bi bi-info-circle"></i> Dettagli</h2>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label" for="name">Nome</label>
+      <div class="admin-input">
+        <i class="bi bi-tag"></i>
+        <input id="name" class="form-control" formControlName="name" placeholder="Es. Pizze classiche" (blur)="onNameBlur()" />
+      </div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="slug">Slug</label>
+      <div class="admin-input">
+        <i class="bi bi-link-45deg"></i>
+        <input id="slug" class="form-control" formControlName="slug" placeholder="pizze-classiche" />
+      </div>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="description">Descrizione</label>
+      <div class="admin-input admin-input--textarea">
+        <i class="bi bi-text-left"></i>
+        <textarea id="description" rows="3" class="form-control" formControlName="description" placeholder="Breve descrizione della categoria (opzionale)"></textarea>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="sort_order">Ordine</label>
+      <div class="admin-input">
+        <i class="bi bi-sort-numeric-down"></i>
+        <input id="sort_order" type="number" class="form-control" formControlName="sort_order" placeholder="0" />
+      </div>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+      <div class="form-check form-switch mb-2">
+        <input class="form-check-input" type="checkbox" id="is_active" formControlName="is_active" />
+        <label class="form-check-label" for="is_active">Attiva</label>
+      </div>
+    </div>
+  </div>
+  <div class="admin-form-actions">
+    <button type="submit" class="btn btn-admin-primary" [disabled]="saving">
+      <i class="bi bi-check2-circle"></i>{{ saving ? 'Salvataggio…' : 'Salva' }}
+    </button>
+    <a routerLink="/admin/categorie" class="btn btn-admin-secondary"><i class="bi bi-x-lg"></i>Annulla</a>
+  </div>
+</form>

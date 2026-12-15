@@ -1,0 +1,132 @@
+<section class="page-banner">
+  <div class="container container-narrow">
+    <p class="page-banner__eyebrow">Il tuo ordine</p>
+    <h1>Carrello</h1>
+    <ul class="page-banner__crumb">
+      <li><a routerLink="/">Home</a></li>
+      <li class="sep">/</li>
+      <li class="current">Carrello</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section-pad bg-cream">
+  <div class="container container-narrow">
+    <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+    <div class="alert alert-danger" *ngIf="error" role="alert">{{ error }}</div>
+
+    <div class="alert alert-warning" *ngIf="cart?.warnings?.length">
+      <div *ngFor="let w of cart!.warnings">{{ w }}</div>
+    </div>
+
+    <div *ngIf="!loading && !items.length" class="text-center fk-empty-cart">
+      <app-empty-state
+        title="Carrello vuoto"
+        message="Aggiungi le tue pizze preferite dal menu."
+        icon="bi-bag"
+      ></app-empty-state>
+      <a routerLink="/menu" class="theme-btn mt-2">Vai al menu</a>
+    </div>
+
+    <div class="row g-4" *ngIf="!loading && items.length">
+      <div class="col-lg-8">
+        <div class="fk-cart-line" *ngFor="let item of items">
+          <div class="fk-cart-line__body">
+            <img
+              *ngIf="itemImage(item) as src"
+              class="fk-cart-line__thumb"
+              [src]="src"
+              [alt]="item.product?.name || 'Prodotto'"
+              width="72"
+              height="72"
+            />
+            <div class="flex-grow-1">
+              <h2 class="h5 mb-1">{{ item.product?.name || 'Prodotto' }}</h2>
+              <ul class="list-unstyled small text-muted mb-1" *ngIf="item.options?.length">
+                <li *ngFor="let opt of item.options">
+                  {{ opt.name }}
+                  <span *ngIf="+opt.price_delta > 0">
+                    (+{{ +opt.price_delta | currency: 'EUR':'symbol':'1.2-2':'it' }})
+                  </span>
+                </li>
+              </ul>
+              <p class="small text-muted mb-0" *ngIf="item.notes">Note: {{ item.notes }}</p>
+              <p class="mb-0 mt-1 price-sm">
+                {{ +item.unit_price | currency: 'EUR':'symbol':'1.2-2':'it' }} cad.
+              </p>
+            </div>
+            <div class="quantity-control">
+              <button
+                type="button"
+                class="btn"
+                [disabled]="busyId === item.id"
+                (click)="changeQty(item, -1)"
+                aria-label="Diminuisci"
+              >
+                −
+              </button>
+              <span class="quantity-value" aria-live="polite">{{ item.quantity }}</span>
+              <button
+                type="button"
+                class="btn"
+                [disabled]="busyId === item.id"
+                (click)="changeQty(item, 1)"
+                aria-label="Aumenta"
+              >
+                +
+              </button>
+            </div>
+            <div class="fk-cart-line__total">
+              <strong>{{ lineTotal(item) | currency: 'EUR':'symbol':'1.2-2':'it' }}</strong>
+              <button type="button" class="btn btn-link text-danger btn-sm px-0" (click)="remove(item)">
+                Rimuovi
+              </button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline-primary btn-sm mt-2" (click)="clear()">Svuota carrello</button>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="fk-summary-card">
+          <h2 class="h4 mb-3">Riepilogo</h2>
+          <div class="d-flex justify-content-between mb-2">
+            <span>Subtotale</span>
+            <span>{{ subtotal | currency: 'EUR':'symbol':'1.2-2':'it' }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2" *ngIf="+cart!.discount_amount > 0">
+            <span>Sconto</span>
+            <span>−{{ +cart!.discount_amount | currency: 'EUR':'symbol':'1.2-2':'it' }}</span>
+          </div>
+          <hr />
+          <div class="d-flex justify-content-between mb-3">
+            <strong class="text-uppercase">Totale</strong>
+            <strong class="price">{{ total | currency: 'EUR':'symbol':'1.2-2':'it' }}</strong>
+          </div>
+          <button type="button" class="theme-btn w-100" (click)="checkout()">
+            Procedi al checkout
+          </button>
+          <a routerLink="/menu" class="btn btn-link w-100 mt-2 text-uppercase fw-bold">Continua lo shopping</a>
+          <p class="small text-muted mt-2 mb-0 fk-normal">
+            I prezzi definitivi sono ricalcolati dal server al momento dell’ordine.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-12" *ngIf="suggestionsLoading || suggestions.length">
+        <div class="fk-cart-upsell">
+          <div class="fk-cart-upsell__head">
+            <h2 class="h5 text-uppercase mb-1">Ti potrebbe interessare</h2>
+            <p class="small text-muted mb-0">Aggiungi qualcosa in più al tuo ordine.</p>
+          </div>
+          <div *ngIf="suggestionsLoading" class="text-muted small py-3">Caricamento suggerimenti…</div>
+          <div class="row g-3" *ngIf="!suggestionsLoading && suggestions.length">
+            <div class="col-6 col-md-3" *ngFor="let p of suggestions">
+              <app-product-card [product]="p"></app-product-card>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

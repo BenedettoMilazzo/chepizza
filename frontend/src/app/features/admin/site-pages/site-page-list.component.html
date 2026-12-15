@@ -1,0 +1,60 @@
+<div class="admin-page-head d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Editor site</h1>
+    <p class="text-muted small mb-0">Pagine pubbliche del sito: contenuti CMS e gallery.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a routerLink="/admin/gallery" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-images"></i> Gallery
+    </a>
+    <button type="button" class="btn btn-primary btn-sm" (click)="create()">
+      <i class="bi bi-plus-lg"></i> Nuova pagina
+    </button>
+  </div>
+</div>
+
+<div class="alert alert-danger" *ngIf="error" role="alert">{{ error }}</div>
+<app-loading-spinner *ngIf="loading"></app-loading-spinner>
+
+<div class="table-responsive admin-table-card" *ngIf="!loading">
+  <table class="table align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Pagina</th>
+        <th>Slug</th>
+        <th>Tipo</th>
+        <th class="text-end">Azioni</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of rows">
+        <td>
+          <strong>{{ row.label }}</strong>
+        </td>
+        <td><code class="small">{{ row.slug }}</code></td>
+        <td>
+          <span class="badge" [class.text-bg-secondary]="row.system" [class.text-bg-info]="row.custom">
+            {{ row.system ? 'Sistema' : 'Custom' }}
+          </span>
+        </td>
+        <td class="text-end text-nowrap">
+          <a class="admin-action-btn" [href]="row.previewPath" target="_blank" rel="noopener" title="Anteprima">
+            <i class="bi bi-box-arrow-up-right"></i>
+          </a>
+          <button type="button" class="admin-action-btn" (click)="edit(row)" title="Modifica">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button
+            type="button"
+            class="admin-action-btn text-danger"
+            *ngIf="row.custom"
+            (click)="remove(row)"
+            title="Elimina"
+          >
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

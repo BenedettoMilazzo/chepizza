@@ -1,0 +1,9 @@
+@import 'styles/variables';
+
+.admin-table-card {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-soft;
+  overflow: hidden;
+}

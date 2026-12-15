@@ -1,0 +1,68 @@
+@import 'styles/variables';
+
+.wa-widget {
+  position: fixed;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0));
+  z-index: 1060;
+
+  &--right {
+    right: 1.1rem;
+    left: auto;
+  }
+
+  &--left {
+    left: 1.1rem;
+    right: auto;
+  }
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 3.35rem;
+  padding: 0.65rem 1rem 0.65rem 0.85rem;
+  border-radius: 999px;
+  background: #25d366;
+  color: #fff !important;
+  text-decoration: none !important;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 10px 28px rgba(37, 211, 102, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+
+  i {
+    font-size: 1.55rem;
+    line-height: 1;
+  }
+
+  &:hover {
+    background: #1ebe57;
+    color: #fff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(37, 211, 102, 0.5);
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba(37, 211, 102, 0.45);
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .wa-widget {
+    /* Sit above the sticky mobile “Ordina ora” bar */
+    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0));
+    min-width: 3.35rem;
+    min-height: 3.35rem;
+    padding: 0.7rem;
+    justify-content: center;
+
+    &--right {
+      right: 0.85rem;
+      left: auto;
+    }
+
+    &--left {
+      left: 0.85rem;
+      right: auto;
+    }
+  }
+}

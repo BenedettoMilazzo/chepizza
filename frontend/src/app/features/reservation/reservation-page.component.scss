@@ -1,0 +1,92 @@
+.reservation-card {
+  border-radius: 16px;
+  background: #fff;
+}
+
+.reservation-floor-card {
+  position: sticky;
+  top: 1rem;
+}
+
+.floor-map {
+  position: relative;
+  background: #f7f0e6;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  overflow: hidden;
+  user-select: none;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 480px;
+    object-fit: contain;
+    pointer-events: none;
+  }
+}
+
+.floor-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  min-width: 2.6rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #e30613;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  padding: 0.2rem 0.45rem 0.25rem;
+  cursor: pointer;
+  line-height: 1.1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05rem;
+  transition: transform 0.12s ease, background 0.12s ease, outline 0.12s ease;
+
+  &:hover {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+
+  &--active {
+    background: #111;
+    outline: 2px solid #f5c518;
+    outline-offset: 2px;
+    z-index: 3;
+  }
+
+  &--busy,
+  &--small {
+    cursor: not-allowed;
+    opacity: 0.75;
+    box-shadow: none;
+
+    &:hover {
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  &--busy {
+    background: #9e9e9e;
+  }
+
+  &--small {
+    background: #b0a090;
+  }
+
+  &__num {
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  &__seats {
+    font-size: 0.65rem;
+    opacity: 0.95;
+    white-space: nowrap;
+
+    i {
+      font-size: 0.6rem;
+    }
+  }
+}

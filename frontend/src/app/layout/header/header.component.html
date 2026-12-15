@@ -1,0 +1,212 @@
+<header class="site-header">
+  <nav class="navbar navbar-expand-lg">
+    <div class="container container-narrow header-bar">
+      <a class="brand-logo navbar-brand mb-0" routerLink="/" (click)="closeMenu()" aria-label="Che Pizza! — Home">
+        <img
+          *ngIf="logoReady && logoUrl"
+          class="brand-logo__mark brand-logo__mark--custom"
+          [src]="logoUrl"
+          [attr.width]="logoHeight"
+          [attr.height]="logoHeight"
+          [ngStyle]="logoStyles"
+          alt="Che Pizza!"
+        />
+        <span
+          *ngIf="!logoReady || !logoUrl"
+          class="brand-logo__slot"
+          [style.width.px]="logoHeight"
+          [style.height.px]="logoHeight"
+          aria-hidden="true"
+        ></span>
+      </a>
+
+      <div class="collapse navbar-collapse" [class.show]="menuOpen">
+        <ul class="navbar-nav mx-lg-auto">
+          <li class="nav-item" *ngFor="let link of navLinks">
+            <a
+              class="nav-link"
+              [routerLink]="link.path"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: isHomeLink(link.path) }"
+              (click)="closeMenu()"
+            >{{ link.label }}</a>
+          </li>
+          <li class="nav-item d-lg-none mt-2" *ngIf="!user">
+            <a routerLink="/login" class="nav-link" [queryParams]="{ returnUrl: '/' }" (click)="closeMenu()">{{ loginLabel }}</a>
+          </li>
+          <li class="nav-item d-lg-none" *ngIf="!user">
+            <a routerLink="/registrazione" class="nav-link" (click)="closeMenu()">{{ registerLabel }}</a>
+          </li>
+          <li class="nav-item d-lg-none" *ngIf="user">
+            <a [routerLink]="accountMenuLink" class="nav-link" (click)="closeMenu()">
+              {{ isPanelUser ? 'Pannello' : displayName }}
+            </a>
+          </li>
+          <li class="nav-item d-lg-none" *ngIf="user && !isPanelUser">
+            <a routerLink="/account/preferiti" class="nav-link" (click)="closeMenu()">Preferiti</a>
+          </li>
+          <li class="nav-item d-lg-none" *ngIf="user">
+            <button type="button" class="nav-link btn btn-link text-start w-100" (click)="logout()">Esci</button>
+          </li>
+          <li class="nav-item d-lg-none mt-2" *ngIf="showCta">
+            <a [routerLink]="ctaLink" class="header-order-btn w-100 justify-content-center" (click)="closeMenu()">
+              {{ ctaLabel }}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="header-actions">
+        <button
+          *ngIf="showSearch"
+          type="button"
+          class="header-icon-btn d-none d-md-inline-flex"
+          title="Cerca"
+          (click)="toggleSearch()"
+          aria-label="Cerca"
+        >
+          <i class="bi bi-search"></i>
+        </button>
+
+        <a
+          *ngIf="user"
+          class="header-icon-btn header-cart header-wish"
+          routerLink="/account/preferiti"
+          title="Preferiti"
+          aria-label="Preferiti"
+        >
+          <i class="bi" [ngClass]="wishlistCount > 0 ? 'bi-heart-fill' : 'bi-heart'"></i>
+          <span class="header-cart__badge" *ngIf="wishlistCount > 0">{{ wishlistCount }}</span>
+        </a>
+
+        <a
+          *ngIf="showCart"
+          class="header-icon-btn header-cart"
+          routerLink="/carrello"
+          title="Carrello"
+        >
+          <i class="bi bi-bag"></i>
+          <span class="header-cart__badge">{{ cartCount }}</span>
+        </a>
+
+        <div class="header-user d-none d-md-block" *ngIf="user; else guestAuth">
+          <button
+            type="button"
+            class="header-user__btn"
+            (click)="toggleUserMenu($event)"
+            [attr.aria-expanded]="userMenuOpen"
+            aria-haspopup="true"
+          >
+            <span class="header-user__avatar">{{ initials }}</span>
+            <span class="header-user__name d-none d-xl-inline">{{ displayName }}</span>
+            <i class="bi bi-chevron-down small"></i>
+          </button>
+          <div class="header-user__menu" *ngIf="userMenuOpen" (click)="$event.stopPropagation()">
+            <a [routerLink]="accountMenuLink" (click)="userMenuOpen = false">
+              <i class="bi" [ngClass]="accountMenuIcon"></i> {{ accountMenuLabel }}
+            </a>
+            <a routerLink="/account/preferiti" (click)="userMenuOpen = false">
+              <i class="bi bi-heart"></i> {{ wishlistLabel }}
+              <span class="ms-auto small text-muted" *ngIf="wishlistCount">{{ wishlistCount }}</span>
+            </a>
+            <a routerLink="/carrello" (click)="userMenuOpen = false">
+              <i class="bi bi-bag"></i> {{ cartLabel }}
+            </a>
+            <button type="button" (click)="logout()">
+              <i class="bi bi-box-arrow-right"></i> {{ logoutLabel }}
+            </button>
+          </div>
+        </div>
+        <ng-template #guestAuth>
+          <a
+            class="header-icon-btn d-none d-md-inline-flex"
+            routerLink="/login"
+            [queryParams]="{ returnUrl: '/' }"
+            [title]="loginLabel"
+            [attr.aria-label]="loginLabel"
+          >
+            <i class="bi bi-person"></i>
+          </a>
+        </ng-template>
+
+        <a
+          *ngIf="showPhone"
+          class="header-phone d-none d-xl-flex"
+          [href]="phoneHref"
+          title="Chiamaci"
+        >
+          <span class="header-phone__icon"><i class="bi bi-telephone-fill"></i></span>
+          <span class="header-phone__text">
+            <strong>{{ phoneDisplay }}</strong>
+            <small>{{ phoneSubtitle }}</small>
+          </span>
+        </a>
+
+        <div class="header-lang" role="group" aria-label="Lingua / Language">
+          <button
+            type="button"
+            class="header-lang__btn"
+            [class.is-active]="lang === 'it'"
+            (click)="setLang('it')"
+            title="Italiano"
+            aria-label="Italiano"
+            [attr.aria-pressed]="lang === 'it'"
+          >
+            <img class="header-lang__flag" src="/assets/flags/it.svg" width="22" height="16" alt="" />
+            <span class="header-lang__code">IT</span>
+          </button>
+          <button
+            type="button"
+            class="header-lang__btn"
+            [class.is-active]="lang === 'en'"
+            (click)="setLang('en')"
+            title="English"
+            aria-label="English"
+            [attr.aria-pressed]="lang === 'en'"
+          >
+            <img class="header-lang__flag" src="/assets/flags/en.svg" width="22" height="16" alt="" />
+            <span class="header-lang__code">EN</span>
+          </button>
+        </div>
+
+        <a
+          *ngIf="showCta"
+          [routerLink]="ctaLink"
+          class="header-order-btn d-none d-md-inline-flex"
+          (click)="closeMenu()"
+        >
+          {{ ctaLabel }}
+        </a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          (click)="toggleMenu()"
+          [attr.aria-expanded]="menuOpen"
+          aria-label="Apri menu"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="header-search" *ngIf="searchOpen">
+      <div class="container container-narrow">
+        <form class="header-search__form" (submit)="goSearch($event)">
+          <i class="bi bi-search"></i>
+          <input
+            type="search"
+            name="q"
+            [placeholder]="searchPlaceholder"
+            [(ngModel)]="searchQuery"
+            autofocus
+          />
+          <button type="submit" class="theme-btn theme-btn--sm">Cerca</button>
+          <button type="button" class="header-search__close" (click)="toggleSearch()" aria-label="Chiudi">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </nav>
+</header>

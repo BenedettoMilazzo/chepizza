@@ -1,0 +1,66 @@
+<div class="admin-page-head">
+  <div>
+    <a routerLink="/admin/zone-consegna" class="admin-page-head__back"><i class="bi bi-arrow-left"></i> Torna alle zone</a>
+    <h1 class="admin-page-title h3 admin-page-head__title">
+      <i class="bi bi-geo-alt"></i>
+      <span>{{ isEdit ? 'Modifica zona' : 'Nuova zona' }}</span>
+    </h1>
+    <p class="admin-page-head__sub">CAP coperti, ordine minimo e costo di consegna.</p>
+  </div>
+</div>
+
+<app-loading-spinner *ngIf="loading"></app-loading-spinner>
+<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+<form class="admin-card p-3 p-md-4" [formGroup]="form" (ngSubmit)="submit()" *ngIf="!loading" novalidate>
+  <h2 class="admin-section-title"><i class="bi bi-map"></i> Zona di consegna</h2>
+  <div class="row g-3">
+    <div class="col-md-8">
+      <label class="form-label" for="name">Nome</label>
+      <div class="admin-input">
+        <i class="bi bi-geo"></i>
+        <input id="name" class="form-control" formControlName="name" placeholder="Es. Catania Centro" />
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="sort_order">Ordine</label>
+      <div class="admin-input">
+        <i class="bi bi-sort-numeric-down"></i>
+        <input id="sort_order" type="number" class="form-control" formControlName="sort_order" placeholder="0" />
+      </div>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="postal_codes_text">CAP (separati da virgola)</label>
+      <div class="admin-input admin-input--textarea">
+        <i class="bi bi-mailbox"></i>
+        <textarea id="postal_codes_text" rows="2" class="form-control" formControlName="postal_codes_text" placeholder="95121, 95122, 95124"></textarea>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="min_order_amount">Ordine minimo (€)</label>
+      <div class="admin-input">
+        <i class="bi bi-cart"></i>
+        <input id="min_order_amount" type="number" step="0.01" min="0" class="form-control" formControlName="min_order_amount" placeholder="12.00" />
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="delivery_fee">Costo consegna (€)</label>
+      <div class="admin-input">
+        <i class="bi bi-bicycle"></i>
+        <input id="delivery_fee" type="number" step="0.01" min="0" class="form-control" formControlName="delivery_fee" placeholder="2.50" />
+      </div>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+      <div class="form-check form-switch mb-2">
+        <input class="form-check-input" type="checkbox" id="is_active" formControlName="is_active" />
+        <label class="form-check-label" for="is_active">Attiva</label>
+      </div>
+    </div>
+  </div>
+  <div class="admin-form-actions">
+    <button type="submit" class="btn btn-admin-primary" [disabled]="saving">
+      <i class="bi bi-check2-circle"></i>{{ saving ? 'Salvataggio…' : 'Salva' }}
+    </button>
+    <a routerLink="/admin/zone-consegna" class="btn btn-admin-secondary"><i class="bi bi-x-lg"></i>Annulla</a>
+  </div>
+</form>

@@ -1,0 +1,91 @@
+<div class="admin-html-editor" [class.admin-html-editor--disabled]="disabled">
+  <div class="admin-html-editor__toolbar">
+    <div class="admin-html-editor__modes btn-group btn-group-sm" role="group">
+      <button type="button" class="btn" [class.btn-primary]="mode === 'visual'" [class.btn-outline-secondary]="mode !== 'visual'" (click)="setMode('visual')" [disabled]="disabled">
+        <i class="bi bi-eye"></i> Visuale
+      </button>
+      <button type="button" class="btn" [class.btn-primary]="mode === 'code'" [class.btn-outline-secondary]="mode !== 'code'" (click)="setMode('code')" [disabled]="disabled">
+        <i class="bi bi-code-slash"></i> Codice
+      </button>
+    </div>
+
+    <div class="admin-html-editor__actions" *ngIf="mode === 'visual'">
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="exec('bold')" title="Grassetto" [disabled]="disabled"><i class="bi bi-type-bold"></i></button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="exec('italic')" title="Corsivo" [disabled]="disabled"><i class="bi bi-type-italic"></i></button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="exec('underline')" title="Sottolineato" [disabled]="disabled"><i class="bi bi-type-underline"></i></button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="exec('formatBlock', 'h2')" title="Titolo H2" [disabled]="disabled">H2</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="exec('formatBlock', 'h3')" title="Titolo H3" [disabled]="disabled">H3</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="exec('insertUnorderedList')" title="Elenco" [disabled]="disabled"><i class="bi bi-list-ul"></i></button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="exec('insertOrderedList')" title="Elenco numerato" [disabled]="disabled"><i class="bi bi-list-ol"></i></button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="promptLink()" title="Link" [disabled]="disabled"><i class="bi bi-link-45deg"></i></button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="exec('removeFormat')" title="Pulisci formato" [disabled]="disabled"><i class="bi bi-eraser"></i></button>
+    </div>
+
+    <div class="admin-html-editor__extra">
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openInsert()" [disabled]="disabled">
+        <i class="bi bi-braces"></i> Inserisci codice
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-primary" (click)="openGenerate()" [disabled]="disabled">
+        <i class="bi bi-stars"></i> Genera
+      </button>
+    </div>
+  </div>
+
+  <div
+    #visual
+    class="admin-html-editor__visual"
+    [attr.contenteditable]="!disabled && mode === 'visual'"
+    [hidden]="mode !== 'visual'"
+    (input)="onVisualInput()"
+    (blur)="onTouched()"
+    [attr.data-placeholder]="placeholder"
+  ></div>
+
+  <textarea
+    class="form-control font-monospace admin-html-editor__code"
+    [hidden]="mode !== 'code'"
+    [rows]="rows"
+    [value]="value"
+    [disabled]="disabled"
+    [placeholder]="placeholder"
+    (input)="onCodeInput($event)"
+    (blur)="onTouched()"
+  ></textarea>
+</div>
+
+<div class="admin-html-editor__modal" *ngIf="showInsert" (click)="closeInsert()">
+  <div class="admin-html-editor__dialog" (click)="$event.stopPropagation()">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h3 class="h6 mb-0">Inserisci codice HTML</h3>
+      <button type="button" class="btn-close" aria-label="Chiudi" (click)="closeInsert()"></button>
+    </div>
+    <textarea class="form-control font-monospace mb-3" rows="10" [(ngModel)]="insertCode" placeholder="<div class=&quot;my-block&quot;>…</div>"></textarea>
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closeInsert()">Annulla</button>
+      <button type="button" class="btn btn-primary btn-sm" (click)="confirmInsert()">Inserisci</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-html-editor__modal" *ngIf="showGenerate" (click)="closeGenerate()">
+  <div class="admin-html-editor__dialog" (click)="$event.stopPropagation()">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h3 class="h6 mb-0">Genera HTML con AI</h3>
+      <button type="button" class="btn-close" aria-label="Chiudi" (click)="closeGenerate()"></button>
+    </div>
+    <p class="small text-muted">Usa la chiave OpenAI in Impostazioni. Il risultato sostituisce il contenuto attuale.</p>
+    <textarea
+      class="form-control mb-3"
+      rows="5"
+      [(ngModel)]="generatePrompt"
+      placeholder="Es. Scrivi una sezione Chi siamo accogliente con titolo, 2 paragrafi e un elenco di valori…"
+    ></textarea>
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closeGenerate()" [disabled]="generating">Annulla</button>
+      <button type="button" class="btn btn-primary btn-sm" (click)="runGenerate()" [disabled]="generating">
+        <span *ngIf="generating" class="spinner-border spinner-border-sm me-1"></span>
+        {{ generating ? 'Generazione…' : 'Genera e inserisci' }}
+      </button>
+    </div>
+  </div>
+</div>

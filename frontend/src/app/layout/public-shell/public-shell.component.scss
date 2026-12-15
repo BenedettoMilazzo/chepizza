@@ -1,0 +1,9 @@
+.public-shell {
+  padding-bottom: 0;
+  overflow-x: clip;
+  max-width: 100%;
+
+  @media (max-width: 767.98px) {
+    padding-bottom: 4.5rem;
+  }
+}

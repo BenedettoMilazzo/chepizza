@@ -1,0 +1,93 @@
+h1, h2, h3, h4, h5, h6,
+.display-1, .display-2, .display-3, .display-4 {
+  font-family: $font-heading;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: $color-ink;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.section-eyebrow,
+.section-title span {
+  font-family: $font-heading;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $color-brand;
+  margin-bottom: 0.35rem;
+  display: inline-block;
+}
+
+.section-title {
+  font-family: $font-heading;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: $color-ink;
+  margin-bottom: 0.35rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.lead {
+  color: $color-muted;
+  font-size: 1.15rem;
+  font-family: $font-body;
+  font-weight: 400;
+  line-height: 1.55;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.text-tomato,
+.text-brand {
+  color: $color-brand !important;
+}
+
+.text-olive,
+.text-basil {
+  color: $color-basil !important;
+}
+
+.text-theme {
+  color: $color-ink !important;
+}
+
+.text-cheese,
+.text-theme2 {
+  color: $color-cheese-dark !important;
+}
+
+.text-theme3 {
+  color: $color-white !important;
+}
+
+.bg-cream,
+.bg-theme-bg {
+  background-color: $color-bg !important;
+}
+
+.bg-ivory,
+.bg-crust {
+  background-color: $color-bg-soft !important;
+}
+
+.bg-theme,
+.bg-brand {
+  background-color: $color-brand !important;
+}
+
+.bg-theme2,
+.bg-cheese {
+  background-color: $color-cheese !important;
+}
+
+.bg-basil {
+  background-color: $color-basil !important;
+}
+
+.bg-header {
+  background-color: $color-ink !important;
+}

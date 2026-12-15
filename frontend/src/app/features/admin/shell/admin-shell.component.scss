@@ -1,0 +1,536 @@
+@import 'styles/variables';
+
+/* Lock the whole admin UI to the viewport so document scroll never moves the sidebar */
+:host {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 1000;
+}
+
+.admin-shell {
+  --admin-sidebar-w: 260px;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: $color-bg;
+  color: $color-ink;
+
+  &--collapsed {
+    --admin-sidebar-w: 72px;
+  }
+}
+
+.admin-shell__main {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--admin-sidebar-w);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: margin-left 0.2s ease;
+}
+
+.admin-shell__content {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 1rem 1rem 1.5rem;
+
+  @media (min-width: 992px) {
+    padding: 1.25rem 1.5rem 1.75rem;
+  }
+}
+
+.admin-shell__footer {
+  flex-shrink: 0;
+  border-top: 1px solid $color-border;
+  background: $color-white;
+  padding: 0.75rem 1rem;
+  z-index: 5;
+
+  @media (min-width: 992px) {
+    padding: 0.85rem 1.5rem;
+  }
+}
+
+.admin-shell__footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.8rem;
+  color: $color-muted;
+
+  a {
+    color: $color-brand;
+    text-decoration: none;
+    font-weight: 600;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.admin-shell__backdrop {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .admin-shell__main {
+    margin-left: 0;
+  }
+
+  .admin-shell__backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba($color-anthracite, 0.45);
+    z-index: 1035;
+  }
+}
+
+:host ::ng-deep {
+  .admin-card {
+    background: $color-white;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    box-shadow: $shadow-soft;
+  }
+
+  .admin-page-title {
+    font-family: $font-heading;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .admin-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.15rem;
+
+    &__back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+      text-decoration: none;
+      color: $color-muted;
+
+      &:hover {
+        color: $color-brand;
+      }
+    }
+
+    &__title {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin: 0.2rem 0 0;
+
+      > i {
+        width: 2.15rem;
+        height: 2.15rem;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: $color-brand-soft;
+        color: $color-brand;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+      }
+    }
+
+    &__sub {
+      margin: 0.2rem 0 0;
+      color: $color-muted;
+      font-size: 0.88rem;
+    }
+  }
+
+  .admin-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $color-muted;
+    margin: 0 0 0.85rem;
+
+    i {
+      color: $color-brand;
+      font-size: 1rem;
+    }
+  }
+
+  .admin-card .form-label {
+    font-size: 0.8rem;
+    font-weight: 650;
+    color: $color-ink;
+    margin-bottom: 0.35rem;
+  }
+
+  .admin-card .form-control,
+  .admin-card .form-select {
+    min-height: 2.65rem;
+    border-radius: 12px;
+    border-color: rgba($color-border, 0.95);
+    background: $color-white;
+    box-shadow: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &::placeholder {
+      color: rgba($color-muted, 0.85);
+      font-weight: 400;
+    }
+
+    &:focus {
+      border-color: rgba($color-brand, 0.45);
+      box-shadow: 0 0 0 0.2rem rgba($color-brand, 0.12);
+    }
+  }
+
+  .admin-card textarea.form-control {
+    min-height: 6rem;
+    padding-top: 0.75rem;
+  }
+
+  /* Icon + input field (also alias .settings-input for settings/home forms) */
+  .admin-input,
+  .settings-input {
+    position: relative;
+
+    > i {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: $color-muted;
+      font-size: 0.95rem;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .form-control,
+    .form-select {
+      padding-left: 2.35rem;
+    }
+
+    &--textarea {
+      > i {
+        top: 0.9rem;
+        transform: none;
+      }
+
+      textarea.form-control {
+        padding-left: 2.35rem;
+      }
+    }
+
+    &--reveal {
+      .form-control {
+        padding-right: 2.75rem;
+      }
+
+      .settings-input__reveal {
+        position: absolute;
+        right: 0.35rem;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 3;
+        width: 2.1rem;
+        height: 2.1rem;
+        border: 0;
+        border-radius: 0.35rem;
+        background: transparent;
+        color: $color-muted;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+
+        &:hover {
+          color: $color-ink;
+          background: rgba($color-ink, 0.06);
+        }
+
+        i {
+          position: static;
+          transform: none;
+          pointer-events: none;
+          font-size: 1.05rem;
+        }
+      }
+    }
+
+    &--select .form-select {
+      padding-left: 2.35rem;
+    }
+  }
+
+  .admin-stat {
+    border-left: 4px solid $color-tomato;
+  }
+
+  .admin-table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-muted;
+    white-space: nowrap;
+  }
+
+  .admin-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid rgba($color-border, 0.95);
+  }
+
+  .btn-admin-primary,
+  .btn.btn-admin-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.65rem;
+    padding: 0.55rem 1.25rem;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, $color-brand 0%, $color-brand-dark 100%);
+    color: $color-white !important;
+    font-family: $font-heading;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    box-shadow: 0 8px 18px rgba($color-brand, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+
+    &:hover:not(:disabled) {
+      color: $color-white !important;
+      filter: brightness(1.03);
+      box-shadow: 0 10px 22px rgba($color-brand, 0.34);
+      transform: translateY(-1px);
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      box-shadow: none;
+    }
+
+    &.btn-sm {
+      min-height: 2.15rem;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.875rem;
+      border-radius: 10px;
+    }
+  }
+
+  .btn-admin-secondary,
+  .btn.btn-admin-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.65rem;
+    padding: 0.55rem 1.15rem;
+    border: 1px solid $color-border;
+    border-radius: 12px;
+    background: $color-white;
+    color: $color-ink !important;
+    font-family: $font-heading;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+    &:hover:not(:disabled) {
+      background: $color-bg;
+      border-color: rgba($color-brand, 0.35);
+      color: $color-brand !important;
+    }
+
+    &.btn-sm {
+      min-height: 2.15rem;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.875rem;
+      border-radius: 10px;
+    }
+
+    &.disabled {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+  }
+
+  /* Soft upgrade for leftover Bootstrap form buttons in admin */
+  .admin-card > .mt-4.d-flex.gap-2 > .btn-primary,
+  .admin-card .btn.btn-primary:not(.btn-admin-primary):not(.admin-dt__tool):not(.admin-dt__page-btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.65rem;
+    padding: 0.55rem 1.2rem;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, $color-brand 0%, $color-brand-dark 100%);
+    box-shadow: 0 8px 18px rgba($color-brand, 0.25);
+    font-family: $font-heading;
+    font-weight: 700;
+  }
+
+  .admin-card > .mt-4.d-flex.gap-2 > .btn-outline-secondary,
+  .admin-card .btn.btn-outline-secondary:not(.btn-admin-secondary):not(.admin-dt__tool) {
+    min-height: 2.65rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 12px;
+    font-family: $font-heading;
+    font-weight: 650;
+  }
+
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    height: 140px;
+  }
+
+  .bar-chart__col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar-chart__bar {
+    width: 100%;
+    max-width: 36px;
+    background: linear-gradient(180deg, $color-tomato, $color-tomato-dark);
+    border-radius: 4px 4px 0 0;
+    min-height: 4px;
+  }
+
+  .bar-chart__label {
+    font-size: 0.65rem;
+    color: $color-muted;
+    margin-top: 0.35rem;
+    text-align: center;
+  }
+
+  .admin-action-btns {
+    display: inline-flex;
+    gap: 0.35rem;
+    justify-content: flex-end;
+  }
+
+  .admin-action-btn {
+    width: 2.15rem;
+    height: 2.15rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid $color-border;
+    background: $color-white;
+    color: $color-ink;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+    i {
+      font-size: 0.95rem;
+    }
+
+    &:hover {
+      background: $color-bg;
+      color: $color-brand;
+      border-color: rgba($color-brand, 0.35);
+    }
+
+    &--danger {
+      color: $color-brand;
+
+      &:hover {
+        background: $color-brand-soft;
+        color: $color-brand-dark;
+      }
+    }
+
+    &--view:hover {
+      color: $color-basil;
+      border-color: rgba($color-basil, 0.4);
+    }
+  }
+
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: $font-heading;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+
+    &--admin {
+      background: $color-brand;
+      color: $color-white;
+    }
+    &--editor {
+      background: $color-ink;
+      color: $color-white;
+    }
+    &--rider {
+      background: $color-cheese;
+      color: $color-ink;
+    }
+    &--pizzaiolo {
+      background: $color-basil;
+      color: $color-white;
+    }
+    &--user,
+    &--customer {
+      background: $color-bg-soft;
+      color: $color-ink;
+      border: 1px solid $color-border;
+    }
+  }
+
+  .admin-anagrafica-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $color-muted;
+    margin-bottom: 0.15rem;
+    font-weight: 600;
+  }
+
+  .admin-anagrafica-value {
+    font-size: 0.95rem;
+    color: $color-ink;
+    word-break: break-word;
+  }
+}

@@ -1,0 +1,477 @@
+<!-- 1. HERO — FoodKing slider full-width -->
+<section class="hero-section hero-1" *ngIf="isSectionEnabled('hero') && heroSlides.length">
+  <span class="hero-1__shape hero-1__shape--chili" aria-hidden="true"></span>
+  <span class="hero-1__shape hero-1__shape--chili-2" aria-hidden="true"></span>
+  <span class="hero-1__shape hero-1__shape--fire" aria-hidden="true"></span>
+  <span class="hero-1__shape hero-1__shape--leaf" aria-hidden="true"></span>
+
+  <div class="hero-1__slides">
+    <div
+      class="hero-1__slide"
+      *ngFor="let slide of heroSlides; let i = index"
+      [class.is-active]="i === heroIndex"
+    >
+      <div class="container container-narrow">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-6">
+            <div class="hero-content">
+              <p class="hero-content__eyebrow">{{ slide.eyebrow }}</p>
+              <p class="hero-content__kicker">{{ slide.kicker }}</p>
+              <h1>
+                {{ slide.titleLine1 }}
+                <span>{{ slide.titleLine2 }}</span>
+              </h1>
+              <div class="hero-button">
+                <a [routerLink]="slide.link" [queryParams]="slide.queryParams" class="theme-btn">
+                  <i class="bi bi-bag-check"></i> Ordina ora
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="hero-image-wrap">
+              <span class="hero-offer-badge" *ngIf="slide.offer">{{ slide.offer }}</span>
+              <div class="hero-image">
+                <img [src]="slide.image" [alt]="slide.alt" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="hero-back-title" aria-hidden="true">{{ slide.watermark }}</span>
+    </div>
+  </div>
+
+  <div class="hero-dots" *ngIf="heroSlides.length > 1">
+    <button
+      type="button"
+      class="hero-dots__dot"
+      *ngFor="let slide of heroSlides; let i = index"
+      [class.is-active]="i === heroIndex"
+      (click)="goHeroSlide(i)"
+      [attr.aria-label]="'Slide ' + (i + 1)"
+    ></button>
+  </div>
+</section>
+
+<!-- Feature strip sotto hero (topics / quality cards) -->
+<section class="hero-features-strip" *ngIf="isSectionEnabled('hero') && heroFeatures.length">
+  <div class="container container-narrow">
+    <div class="hero-features-strip__grid">
+      <article class="fk-hero-feature" *ngFor="let f of heroFeatures; let i = index">
+        <div class="fk-hero-feature__icon" aria-hidden="true">
+          <i class="bi" [ngClass]="f.icon || 'bi-stars'"></i>
+        </div>
+        <div class="fk-hero-feature__body">
+          <h3>{{ f.title }}</h3>
+          <p>{{ f.text }}</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Popular Food Items — carosello FoodKing identico -->
+<section class="section-pad bg-cream food-category-section" *ngIf="isSectionEnabled('popular_categories')">
+  <img class="fk-shape fk-shape--tomato" src="assets/brand/fk/tomato-shape.png" alt="" aria-hidden="true" />
+  <img class="fk-shape fk-shape--chili" src="assets/brand/fk/chili-shape.png" alt="" aria-hidden="true" />
+  <img class="fk-shape fk-shape--fry" src="assets/brand/fk/fry-shape.png" alt="" aria-hidden="true" />
+
+  <div class="container container-narrow">
+    <div class="section-title text-center mb-2">
+      <span>{{ sectionCopy('popular_categories', 'eyebrow', 'croccante, ogni morso un gusto') }}</span>
+      <h2>{{ sectionCopy('popular_categories', 'title', 'Popular Food Items') }}</h2>
+    </div>
+
+    <app-loading-spinner *ngIf="loading && !categories.length"></app-loading-spinner>
+    <app-error-state *ngIf="error && !categories.length" [message]="error" (retry)="load()"></app-error-state>
+
+    <div class="cat-carousel-wrap" *ngIf="categories.length">
+      <div class="cat-carousel__viewport" #catCarousel>
+        <div class="cat-carousel__track">
+          <a
+            class="catagory-product-card"
+            *ngFor="let cat of categories; let i = index"
+            [routerLink]="['/menu']"
+            [queryParams]="{ category: cat.slug }"
+          >
+            <div class="catagory-product-image">
+              <img
+                class="decor-leaf"
+                src="assets/brand/fk/decor-leaf.svg"
+                alt=""
+                aria-hidden="true"
+              />
+              <img
+                class="decor-leaf-2"
+                src="assets/brand/fk/decor-leaf-2.svg"
+                alt=""
+                aria-hidden="true"
+              />
+              <img
+                class="burger-shape"
+                src="assets/brand/fk/burger-shape.png"
+                alt=""
+                aria-hidden="true"
+              />
+              <img
+                class="product-img"
+                [src]="categoryImage(cat, i)"
+                [alt]="cat.name"
+                loading="lazy"
+              />
+            </div>
+            <div class="catagory-product-content">
+              <div class="catagory-product-icon">
+                <img src="assets/brand/fk/food-shape.svg" alt="" aria-hidden="true" />
+              </div>
+              <h3>{{ cat.name }}</h3>
+              <p>Scopri ora</p>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="swiper-dot style-2">
+        <button
+          type="button"
+          class="swiper-pagination-bullet"
+          *ngFor="let d of categoryDots; let i = index"
+          [class.swiper-pagination-bullet-active]="i === catDotIndex"
+          (click)="goCategoryPage(i)"
+          [attr.aria-label]="'Pagina categorie ' + (i + 1)"
+        ></button>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a routerLink="/menu" class="theme-btn">
+        <i class="bi bi-grid"></i> Esplora il menu
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Today best sale — banner scuro + carosello combo -->
+<section class="section-pad today-best-sale" *ngIf="isSectionEnabled('today_best_sale')">
+  <div class="container container-narrow">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-5">
+        <div class="grilled-banner">
+          <span class="grilled-banner__badge">{{ sectionCopy('today_best_sale', 'badge', 'Save 20%') }}</span>
+          <div class="grilled-content">
+            <h4>Today’s stacking day</h4>
+            <h2>Burger<br /><span>special</span></h2>
+            <h3>
+              <a routerLink="/menu" [queryParams]="{ category: 'hamburger' }">Hamburger Che Pizza</a>
+              <span class="grilled-price">€12,00</span>
+            </h3>
+            <div class="grilled-button">
+              <a routerLink="/menu" [queryParams]="{ category: 'hamburger' }" class="theme-btn">
+                <i class="bi bi-bag-check"></i> Ordina ora
+              </a>
+            </div>
+          </div>
+          <div class="grilled-image">
+            <img src="assets/brand/fk/grilled.png" alt="Burger special" loading="lazy" />
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="combo-panel">
+          <div class="combo-panel__head">
+            <p class="section-eyebrow mb-1">{{ sectionCopy('today_best_sale', 'eyebrow', 'croccante, ogni morso un gusto') }}</p>
+            <h2 class="section-title mb-0">{{ sectionCopy('today_best_sale', 'title', 'Combo in offerta −20%') }}</h2>
+          </div>
+
+          <div class="combo-carousel">
+            <button
+              type="button"
+              class="combo-carousel__nav combo-carousel__nav--prev"
+              (click)="prevCombo()"
+              aria-label="Combo precedente"
+            >
+              <i class="bi bi-chevron-left"></i>
+            </button>
+
+            <div class="combo-carousel__viewport">
+              <article class="combo-card" *ngFor="let combo of visibleCombos">
+                <div class="combo-card__media">
+                  <img [src]="combo.image" [alt]="combo.title" loading="lazy" />
+                  <span class="combo-card__discount">{{ combo.discount }}</span>
+                </div>
+                <div class="combo-card__body">
+                  <h3>{{ combo.title }}</h3>
+                  <p>{{ combo.text }}</p>
+                  <a [routerLink]="combo.link" [queryParams]="combo.queryParams" class="theme-btn theme-btn--sm">
+                    Ordina
+                  </a>
+                </div>
+              </article>
+            </div>
+
+            <button
+              type="button"
+              class="combo-carousel__nav combo-carousel__nav--next"
+              (click)="nextCombo()"
+              aria-label="Combo successiva"
+            >
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+
+          <div class="combo-dots">
+            <button
+              type="button"
+              class="combo-dots__dot"
+              *ngFor="let c of combos; let i = index"
+              [class.is-active]="i === comboIndex"
+              (click)="goCombo(i)"
+              [attr.aria-label]="'Combo ' + (i + 1)"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. SUPER DELICIOUS band -->
+<section class="offer-band section-pad" *ngIf="isSectionEnabled('offer_band')">
+  <div class="container container-narrow">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-5 text-center text-lg-start order-lg-2">
+        <p class="offer-band__eyebrow mb-2">{{ sectionCopy('offer_band', 'eyebrow', 'croccante, ogni morso un gusto') }}</p>
+        <h2 class="mb-3">{{ sectionCopy('offer_band', 'title_line1', 'Super') }}<br />{{ sectionCopy('offer_band', 'title_line2', 'deliziosa') }}</h2>
+        <p class="mb-4 opacity-75 offer-band__lead">
+          {{ sectionCopy('offer_band', 'text', 'Ingredienti freschi, impasto leggero e specialità senza glutine. Ordina asporto o delivery a Catania.') }}
+        </p>
+        <a [routerLink]="sectionCopy('offer_band', 'cta_link', '/menu')" class="theme-btn">{{ sectionCopy('offer_band', 'cta_label', 'Ordina ora') }}</a>
+      </div>
+      <div class="col-lg-7 order-lg-1">
+        <div class="offer-band__visual">
+          <img
+            src="assets/brand/gallery-pizza.webp"
+            alt="Pizza Che Pizza Catania"
+            class="offer-band__img"
+            loading="lazy"
+          />
+          <div class="offer-band__stamp">-20%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5–6. Popular Delicious Foods + Best food (blocco unico FoodKing) -->
+<section class="fk-delicious-best" *ngIf="isSectionEnabled('delicious_best')">
+  <div class="fk-delicious-best__delicious">
+    <div class="container container-narrow">
+      <div class="text-center mb-4">
+        <p class="section-eyebrow">{{ sectionCopy('delicious_best', 'delicious_eyebrow', 'croccante, ogni morso un gusto') }}</p>
+        <h2 class="section-title">{{ sectionCopy('delicious_best', 'delicious_title', 'Popular Delicious Foods') }}</h2>
+      </div>
+
+      <div class="fk-filters" role="tablist">
+        <button
+          type="button"
+          class="fk-filters__btn"
+          [class.is-active]="activeFilter === 'all'"
+          (click)="setFilter('all')"
+        >
+          Tutti
+        </button>
+        <button
+          type="button"
+          class="fk-filters__btn"
+          *ngFor="let cat of filterCategories"
+          [class.is-active]="activeFilter === cat.slug"
+          (click)="setFilter(cat.slug)"
+        >
+          {{ cat.name }}
+        </button>
+      </div>
+
+      <app-loading-spinner *ngIf="(loading || filterLoading) && !filteredFeatured.length"></app-loading-spinner>
+      <app-empty-state
+        *ngIf="!loading && !filterLoading && !filteredFeatured.length && !error"
+        title="Nessun prodotto"
+        message="Prova un’altra categoria o esplora tutto il menu."
+      ></app-empty-state>
+
+      <div class="row g-4 g-xl-5" *ngIf="filteredFeatured.length" [class.opacity-50]="filterLoading">
+        <div class="col-sm-6 col-lg-3" *ngFor="let product of filteredFeatured">
+          <app-product-card [product]="product" variant="fk"></app-product-card>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Marquee -->
+<div class="fk-marquee" aria-hidden="true" *ngIf="isSectionEnabled('marquee')">
+  <div class="fk-marquee__track">
+    <span *ngFor="let item of marqueeItems"><i class="bi bi-fire"></i> {{ item }}</span>
+    <span *ngFor="let item of marqueeItems"><i class="bi bi-fire"></i> {{ item }}</span>
+  </div>
+</div>
+
+<!-- 8. About Us -->
+<section class="section-pad bg-cream" *ngIf="isSectionEnabled('about')">
+  <div class="container container-narrow">
+    <div class="row g-3 g-lg-5 align-items-center">
+      <div class="col-lg-6">
+        <div class="fk-about-media">
+          <img
+            [src]="sectionCopy('about', 'image_main', 'assets/brand/feature-celiaci.webp')"
+            alt="Specialità Che Pizza"
+            class="fk-about-media__main"
+            loading="lazy"
+          />
+          <img
+            [src]="sectionCopy('about', 'image_float', 'assets/brand/feature-bordo.webp')"
+            alt="Bordo ripieno"
+            class="fk-about-media__float"
+            loading="lazy"
+          />
+          <div class="fk-about-media__badge">
+            <strong>{{ sectionCopy('about', 'badge_value', '10+') }}</strong>
+            <span>{{ sectionCopy('about', 'badge_label', 'anni di gusto') }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <p class="section-eyebrow">{{ sectionCopy('about', 'eyebrow', 'Chi siamo') }}</p>
+        <h2 class="section-title">{{ sectionCopy('about', 'title', 'Dove la qualità incontra un servizio eccellente') }}</h2>
+        <p class="lead mb-4">
+          {{ sectionCopy('about', 'text', 'Esperienza di gusto a Catania: ogni pizza è preparata con ingredienti freschi e attenzione al dettaglio, ideale per asporto e delivery.') }}
+        </p>
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <div class="d-flex gap-3">
+              <div class="feature-icon mb-0 flex-shrink-0"><i class="bi bi-award"></i></div>
+              <div>
+                <h3 class="h5 mb-1">Qualità top</h3>
+                <p class="small text-muted mb-0 fk-normal">Impasti e ingredienti selezionati ogni giorno.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex gap-3">
+              <div class="feature-icon mb-0 flex-shrink-0"><i class="bi bi-emoji-smile"></i></div>
+              <div>
+                <h3 class="h5 mb-1">Ottima reputazione</h3>
+                <p class="small text-muted mb-0 fk-normal">Clienti soddisfatti in asporto e a domicilio.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a [routerLink]="sectionCopy('about', 'cta_link', '/chi-siamo')" class="theme-btn">{{ sectionCopy('about', 'cta_label', 'Scopri di più') }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Specialità showcase — due tile grandi -->
+<section class="section-pad" *ngIf="isSectionEnabled('specialties')">
+  <div class="container container-narrow">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <a routerLink="/menu" [queryParams]="{ category: 'pizze-speciali' }" class="fk-showcase">
+          <img src="assets/brand/gallery-pizza.webp" alt="Pizze speciali" loading="lazy" />
+          <div class="fk-showcase__overlay">
+            <p class="fk-showcase__eyebrow">Menu delizioso</p>
+            <h3>Pizze speciali</h3>
+            <span class="theme-btn">Ordina ora</span>
+          </div>
+        </a>
+      </div>
+      <div class="col-lg-6">
+        <a routerLink="/menu" [queryParams]="{ category: 'senza-glutine' }" class="fk-showcase fk-showcase--dark">
+          <img src="assets/brand/feature-celiaci.webp" alt="Senza glutine" loading="lazy" />
+          <div class="fk-showcase__overlay">
+            <p class="fk-showcase__eyebrow">Per celiaci</p>
+            <h3>Senza glutine</h3>
+            <span class="theme-btn">Scopri</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. Delivery guarantee band -->
+<section class="delivery-band section-pad" *ngIf="isSectionEnabled('delivery_band')">
+  <div class="container container-narrow">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <p class="section-eyebrow mb-2">{{ sectionCopy('delivery_band', 'eyebrow', 'garanzia freschezza') }}</p>
+        <h2 class="mb-3">{{ sectionCopy('delivery_band', 'title_line1', 'Consegna veloce') }}<br />{{ sectionCopy('delivery_band', 'title_line2', 'a Catania') }}</h2>
+        <p class="mb-4 opacity-90 delivery-band__lead">
+          {{ sectionCopy('delivery_band', 'text', 'Ordina online e ricevi a casa nelle zone di consegna. Oppure ritira in Via Padova 108/110.') }}
+        </p>
+        <a [routerLink]="sectionCopy('delivery_band', 'cta_link', '/menu')" [queryParams]="{ mode: 'delivery' }" class="btn btn-light-solid">
+          <i class="bi bi-bicycle"></i> {{ sectionCopy('delivery_band', 'cta_label', 'Ordina delivery') }}
+        </a>
+      </div>
+      <div class="col-lg-5 text-center">
+        <img
+          [src]="sectionCopy('delivery_band', 'image', 'assets/brand/feature-burger.webp')"
+          alt="Delivery Che Pizza"
+          class="delivery-band__img"
+          loading="lazy"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. Recensioni (al posto degli articoli blog) -->
+<section class="section-pad" *ngIf="isSectionEnabled('reviews')">
+  <div class="container container-narrow">
+    <div class="text-center mb-4 mb-md-5">
+      <p class="section-eyebrow">{{ sectionCopy('reviews', 'eyebrow', 'Recensioni') }}</p>
+      <h2 class="section-title">{{ sectionCopy('reviews', 'title', 'Cosa dicono i clienti') }}</h2>
+      <div class="google-reviews-summary" *ngIf="reviewsSource === 'google' && googleReviewsMeta?.rating">
+        <div class="google-reviews-summary__score">
+          <strong>{{ googleReviewsMeta?.rating }}</strong>
+          <span class="text-brand">
+            <i class="bi bi-star-fill" *ngFor="let s of starList(googleReviewsMeta?.rating || 0)"></i>
+          </span>
+        </div>
+        <p class="mb-0 small text-muted fk-normal" *ngIf="googleReviewsMeta?.user_ratings_total">
+          Basato su {{ googleReviewsMeta?.user_ratings_total }} recensioni Google
+        </p>
+        <a
+          *ngIf="googleReviewsMeta?.maps_url"
+          class="small"
+          [href]="googleReviewsMeta?.maps_url!"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Vedi su Google Maps
+        </a>
+      </div>
+      <p class="small text-muted mb-0" *ngIf="reviewsLoading">Caricamento recensioni Google…</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4" *ngFor="let review of reviews">
+        <div class="card review-card h-100 p-4">
+          <div class="text-brand mb-3 fs-5">
+            <i class="bi bi-star-fill" *ngFor="let s of starList(review.rating)"></i>
+          </div>
+          <p class="mb-3 fs-5 fk-normal" *ngIf="review.text">“{{ review.text }}”</p>
+          <div class="review-card__author">
+            <img *ngIf="review.photo" [src]="review.photo" alt="" class="review-card__avatar" loading="lazy" />
+            <div>
+              <strong class="text-uppercase d-block">{{ review.name }}</strong>
+              <span class="small text-muted" *ngIf="review.relative_time">{{ review.relative_time }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+

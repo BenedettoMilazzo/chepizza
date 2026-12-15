@@ -1,0 +1,8 @@
+<div class="error-state">
+  <i class="bi bi-exclamation-triangle display-4 d-block mb-3 text-tomato"></i>
+  <h3 class="h4">{{ title }}</h3>
+  <p>{{ message }}</p>
+  <button *ngIf="showRetry" type="button" class="btn btn-outline-primary" (click)="retry.emit()">
+    Riprova
+  </button>
+</div>

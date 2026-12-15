@@ -1,0 +1,42 @@
+<div class="top-info-bar" *ngIf="show">
+  <div class="container container-narrow">
+    <div class="top-info-bar__inner">
+      <div class="top-info-bar__left">
+        <span class="top-info-bar__item top-info-bar__item--loc" *ngIf="showAddress">
+          <i class="bi bi-geo-alt-fill"></i>
+          {{ addressText }}
+        </span>
+        <a
+          *ngIf="showEmail"
+          class="top-info-bar__item"
+          [href]="'mailto:' + (restaurant?.email || 'info@chepizza.local')"
+        >
+          <i class="bi bi-envelope-fill"></i>
+          {{ restaurant?.email || 'info@chepizza.local' }}
+        </a>
+        <span class="top-info-bar__item" *ngIf="showHours">
+          <i class="bi bi-clock-fill"></i>
+          {{ hoursLabel }}
+        </span>
+      </div>
+
+      <div class="top-info-bar__right">
+        <div class="top-info-bar__social" *ngIf="showSocial">
+          <a [href]="facebookUrl" target="_blank" rel="noopener" aria-label="Facebook">
+            <i class="bi bi-facebook"></i>
+          </a>
+          <a [href]="instagramUrl" target="_blank" rel="noopener" aria-label="Instagram">
+            <i class="bi bi-instagram"></i>
+          </a>
+          <a [href]="whatsappUrl" target="_blank" rel="noopener" aria-label="WhatsApp">
+            <i class="bi bi-whatsapp"></i>
+          </a>
+          <a [href]="phoneUrl" aria-label="Telefono">
+            <i class="bi bi-telephone-fill"></i>
+          </a>
+        </div>
+        <span class="top-info-bar__follow" *ngIf="showFollow">{{ followLabel }}</span>
+      </div>
+    </div>
+  </div>
+</div>

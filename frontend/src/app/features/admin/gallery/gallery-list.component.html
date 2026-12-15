@@ -1,0 +1,46 @@
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="admin-page-title h3 mb-0">Gallery</h1>
+    <p class="text-muted small mb-0">Immagini per sito e campagne</p>
+  </div>
+  <label class="btn btn-admin-primary btn-sm mb-0">
+    <i class="bi bi-upload me-1"></i>{{ uploading ? 'Caricamento…' : 'Carica immagini' }}
+    <input type="file" accept="image/*" multiple hidden [disabled]="uploading" (change)="onFiles($event)" />
+  </label>
+</div>
+
+<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+<app-admin-datatable
+  [columns]="columns"
+  [rows]="items"
+  [loading]="loading"
+  [showImport]="false"
+  title="Gallery"
+  filename="gallery-che-pizza"
+  emptyMessage="Nessuna immagine in gallery."
+  (deleteSelected)="onBulkDelete($event)"
+></app-admin-datatable>
+
+<ng-template #thumbTpl let-item>
+  <img [src]="item.url" [alt]="item.alt || item.title || ''" class="gallery-thumb" loading="lazy" />
+</ng-template>
+
+<ng-template #visibleTpl let-item>
+  <div class="form-check form-switch mb-0">
+    <input
+      class="form-check-input"
+      type="checkbox"
+      [checked]="item.is_visible"
+      (change)="toggleVisible(item)"
+    />
+  </div>
+</ng-template>
+
+<ng-template #actionsTpl let-item>
+  <div class="admin-action-btns">
+    <button type="button" class="admin-action-btn admin-action-btn--danger" (click)="remove(item)" title="Elimina" aria-label="Elimina">
+      <i class="bi bi-trash3"></i>
+    </button>
+  </div>
+</ng-template>

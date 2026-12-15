@@ -1,0 +1,220 @@
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="admin-page-title h3 mb-0">Statistiche</h1>
+    <p class="text-muted small mb-0" *ngIf="payload">
+      Periodo {{ payload.period.from | date: 'dd/MM/yyyy' }} – {{ payload.period.to | date: 'dd/MM/yyyy' }}
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-end">
+    <label class="small mb-0">
+      Dal
+      <input type="date" class="form-control form-control-sm" [(ngModel)]="from" />
+    </label>
+    <label class="small mb-0">
+      Al
+      <input type="date" class="form-control form-control-sm" [(ngModel)]="to" />
+    </label>
+    <button type="button" class="btn btn-sm btn-primary" (click)="load()" [disabled]="loading">
+      <i class="bi bi-funnel me-1"></i>Applica
+    </button>
+  </div>
+</div>
+
+<app-loading-spinner *ngIf="loading"></app-loading-spinner>
+<div class="alert alert-danger" *ngIf="error && !loading">{{ error }}</div>
+
+<!-- Admin / Editor -->
+<ng-container *ngIf="adminBlock && !loading">
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-3" *ngFor="let card of [
+      { label: 'Ordini', value: adminBlock.orders_count, icon: 'bi-receipt' },
+      { label: 'Incassi', value: money(adminBlock.revenue_total), icon: 'bi-cash-coin' },
+      { label: 'Scontrino medio', value: money(adminBlock.average_order_value), icon: 'bi-graph-up' },
+      { label: 'Pezzi venduti', value: adminBlock.items_sold, icon: 'bi-box-seam' },
+      { label: 'Completati', value: adminBlock.orders_completed, icon: 'bi-check2-circle' },
+      { label: 'Annullati', value: adminBlock.orders_cancelled, icon: 'bi-x-circle' },
+      { label: 'Ordini al tavolo', value: adminBlock.table_orders, icon: 'bi-tablet' },
+      { label: 'Delivery / Asporto', value: adminBlock.fulfillment.delivery + ' / ' + adminBlock.fulfillment.pickup, icon: 'bi-bicycle' }
+    ]">
+      <div class="admin-card admin-stat p-3 h-100">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <div class="text-muted small">{{ card.label }}</div>
+            <div class="fs-4 fw-semibold lh-1 mt-1">{{ card.value }}</div>
+          </div>
+          <span class="admin-stat__icon"><i class="bi" [ngClass]="card.icon"></i></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-7">
+      <div class="admin-card p-3 h-100">
+        <h2 class="h6 mb-3">Incassi per giorno</h2>
+        <div class="bar-chart" *ngIf="adminBlock.sales_by_day?.length; else noSales">
+          <div class="bar-chart__col" *ngFor="let day of adminBlock.sales_by_day">
+            <div
+              class="bar-chart__bar"
+              [style.height]="barHeight(day.total)"
+              [title]="money(day.total) + ' · ' + day.count + ' ordini'"
+            ></div>
+            <div class="bar-chart__label">{{ day.date | date: 'dd/MM' }}</div>
+          </div>
+        </div>
+        <ng-template #noSales><p class="text-muted small mb-0">Nessuna vendita nel periodo.</p></ng-template>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="admin-card p-3 h-100">
+        <h2 class="h6 mb-3">Stati ordine</h2>
+        <ul class="list-unstyled small mb-0">
+          <li class="d-flex justify-content-between py-1 border-bottom" *ngFor="let row of adminBlock.status_breakdown">
+            <span>{{ statusLabel(row.status) }}</span>
+            <strong>{{ row.count }}</strong>
+          </li>
+          <li *ngIf="!adminBlock.status_breakdown?.length" class="text-muted">Nessun dato.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6">
+      <div class="admin-card p-3 h-100">
+        <h2 class="h6 mb-3">Top prodotti</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr><th>Prodotto</th><th class="text-end">Qty</th><th class="text-end">Incasso</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of adminBlock.top_products">
+                <td>{{ p.product_name }}</td>
+                <td class="text-end">{{ p.qty }}</td>
+                <td class="text-end">{{ money(p.revenue) }}</td>
+              </tr>
+              <tr *ngIf="!adminBlock.top_products?.length">
+                <td colspan="3" class="text-muted">Nessun prodotto nel periodo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="admin-card p-3 h-100">
+        <h2 class="h6 mb-3">Ordini per tavolo</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr><th>Tavolo</th><th class="text-end">Ordini</th><th class="text-end">Totale</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let t of adminBlock.orders_by_table">
+                <td>Tavolo {{ t.table_number }}</td>
+                <td class="text-end">{{ t.count }}</td>
+                <td class="text-end">{{ money(t.total) }}</td>
+              </tr>
+              <tr *ngIf="!adminBlock.orders_by_table?.length">
+                <td colspan="3" class="text-muted">Nessun ordine al tavolo nel periodo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<!-- Rider -->
+<ng-container *ngIf="riderBlock && !loading">
+  <div class="alert alert-info" *ngIf="riderBlock.note">{{ riderBlock.note }}</div>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4" *ngFor="let card of [
+      { label: 'Consegne completate', value: riderBlock.deliveries_completed, icon: 'bi-check2-circle' },
+      { label: 'In consegna', value: riderBlock.deliveries_out_for_delivery, icon: 'bi-bicycle' },
+      { label: 'Pronte', value: riderBlock.deliveries_ready, icon: 'bi-bag-check' },
+      { label: 'Pizze consegnate', value: riderBlock.pizzas_delivered, icon: 'bi-pie-chart' },
+      { label: 'Mance', value: riderBlock.tips_total != null ? money(riderBlock.tips_total) : '—', icon: 'bi-cash' },
+      { label: 'Km percorsi', value: riderBlock.km_total != null ? riderBlock.km_total : '—', icon: 'bi-signpost-2' }
+    ]">
+      <div class="admin-card admin-stat p-3 h-100">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <div class="text-muted small">{{ card.label }}</div>
+            <div class="fs-4 fw-semibold lh-1 mt-1">{{ card.value }}</div>
+          </div>
+          <span class="admin-stat__icon"><i class="bi" [ngClass]="card.icon"></i></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<!-- Pizzaiolo -->
+<ng-container *ngIf="pizzaioloBlock && !loading">
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4" *ngFor="let card of [
+      { label: 'Pizze preparate', value: pizzaioloBlock.pizzas_prepared, icon: 'bi-fire' },
+      { label: 'Ordini evasi', value: pizzaioloBlock.orders_fulfilled, icon: 'bi-check2-all' },
+      { label: 'In preparazione', value: pizzaioloBlock.orders_preparing, icon: 'bi-hourglass-split' }
+    ]">
+      <div class="admin-card admin-stat p-3 h-100">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <div class="text-muted small">{{ card.label }}</div>
+            <div class="fs-4 fw-semibold lh-1 mt-1">{{ card.value }}</div>
+          </div>
+          <span class="admin-stat__icon"><i class="bi" [ngClass]="card.icon"></i></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="admin-card p-3 h-100">
+        <h2 class="h6 mb-3">Pizze più preparate</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr><th>Pizza</th><th class="text-end">Qty</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of pizzaioloBlock.top_pizzas">
+                <td>{{ p.product_name }}</td>
+                <td class="text-end">{{ p.qty }}</td>
+              </tr>
+              <tr *ngIf="!pizzaioloBlock.top_pizzas?.length">
+                <td colspan="2" class="text-muted">Nessun dato.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="admin-card p-3 h-100">
+        <h2 class="h6 mb-3">Ingredienti / supplementi utilizzati</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr><th>Ingrediente</th><th class="text-end">Volte</th><th class="text-end">Qty</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let i of pizzaioloBlock.ingredients_used">
+                <td>{{ i.name }}</td>
+                <td class="text-end">{{ i.times }}</td>
+                <td class="text-end">{{ i.qty }}</td>
+              </tr>
+              <tr *ngIf="!pizzaioloBlock.ingredients_used?.length">
+                <td colspan="3" class="text-muted">Nessun supplemento registrato nel periodo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>

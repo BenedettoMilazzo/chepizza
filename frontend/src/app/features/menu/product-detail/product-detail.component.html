@@ -1,0 +1,236 @@
+<section class="page-banner" *ngIf="!loading && product">
+  <div class="container container-narrow">
+    <p class="page-banner__eyebrow" *ngIf="displayCat || product.category">{{ displayCat || product.category?.name }}</p>
+    <h1>{{ displayName || product.name }}</h1>
+    <ul class="page-banner__crumb">
+      <li><a routerLink="/">{{ 'nav.home' | t }}</a></li>
+      <li class="sep">/</li>
+      <li><a routerLink="/menu">{{ 'nav.menu' | t }}</a></li>
+      <li class="sep">/</li>
+      <li class="current">{{ displayName || product.name }}</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section-pad bg-cream">
+  <div class="container container-narrow">
+    <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+    <app-error-state *ngIf="!loading && error" [message]="error" [showRetry]="false"></app-error-state>
+
+    <div class="row g-4 g-lg-5 align-items-start" *ngIf="!loading && product">
+      <div class="col-lg-5">
+        <div class="detail-media sticky-lg-top">
+          <img *ngIf="imageUrl; else ph" [src]="imageUrl" [alt]="displayName || product.name" class="w-100" />
+          <ng-template #ph>
+            <div class="detail-placeholder d-flex align-items-center justify-content-center">
+              <i class="bi bi-fire display-3 text-muted" aria-hidden="true"></i>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="fk-detail-panel">
+        <p class="section-eyebrow mb-1" *ngIf="displayCat || product.category">{{ displayCat || product.category?.name }}</p>
+        <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+          <h2 class="section-title mb-0">{{ displayName || product.name }}</h2>
+          <button
+            type="button"
+            class="detail-wish-btn"
+            [class.is-active]="wishlisted"
+            (click)="toggleWishlist()"
+            [attr.aria-label]="wishlisted ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
+            [attr.aria-pressed]="wishlisted"
+            [disabled]="wishBusy"
+          >
+            <i class="bi" [ngClass]="wishlisted ? 'bi-heart-fill' : 'bi-heart'"></i>
+          </button>
+        </div>
+        <div class="detail-price mb-3" [class.detail-price--sale]="hasDiscount">
+          <div class="detail-price__stack">
+            <span class="detail-price__now">{{ unitPrice | currency: 'EUR':'symbol':'1.2-2':'it' }}</span>
+            <span class="detail-price__was" *ngIf="hasDiscount">{{ listPrice + optionsDelta | currency: 'EUR':'symbol':'1.2-2':'it' }}</span>
+          </div>
+          <span class="detail-price__badge" *ngIf="hasDiscount">−{{ discountPercent }}%</span>
+        </div>
+        <p class="mb-3 fk-normal">{{ displayDesc || product.description || product.short_description }}</p>
+
+        <div *ngIf="product.ingredients?.length" class="mb-3">
+          <span class="small text-muted d-block mb-2">Ingredienti</span>
+          <div class="ingredient-chips">
+            <span
+              class="ingredient-chip"
+              *ngFor="let ing of visibleIngredients"
+              [class.ingredient-chip--fixed]="!isRemovable(ing)"
+            >
+              {{ ing.name }}
+              <button
+                type="button"
+                class="ingredient-chip__remove"
+                *ngIf="isRemovable(ing)"
+                (click)="removeIngredient(ing)"
+                [attr.aria-label]="'Rimuovi ' + ing.name"
+                title="Rimuovi"
+              >
+                −
+              </button>
+            </span>
+          </div>
+          <div class="mt-2" *ngIf="removedIngredientIds.size">
+            <span class="small text-muted d-block mb-1">Rimossi (tocca per ripristinare)</span>
+            <button
+              type="button"
+              class="ingredient-chip ingredient-chip--removed me-1 mb-1"
+              *ngFor="let ing of removableIngredients"
+              [hidden]="!removedIngredientIds.has(ing.id)"
+              (click)="restoreIngredient(ing)"
+            >
+              {{ ing.name }}
+              <span class="ingredient-chip__restore" aria-hidden="true">+</span>
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="product.allergens?.length" class="mb-3 allergens-block">
+          <span class="small text-muted d-block mb-2">
+            <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+            Allergeni
+          </span>
+          <ul class="allergens-list">
+            <li *ngFor="let a of product.allergens">
+              <strong>{{ a.name }}</strong>
+              <span class="text-muted" *ngIf="a.code"> ({{ a.code }})</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mb-4" *ngIf="supplementsGroup as sg">
+          <label class="form-label fw-semibold" [for]="'supplements-' + sg.id">
+            {{ sg.name }}
+            <span class="text-muted fw-normal small" *ngIf="sg.max_select > 1">
+              (fino a {{ sg.max_select }})
+            </span>
+          </label>
+          <select
+            class="form-select"
+            [id]="'supplements-' + sg.id"
+            (change)="addSupplementFromSelect(sg, $event)"
+          >
+            <option value="">Aggiungi un supplemento…</option>
+            <option
+              *ngFor="let opt of availableSupplements(sg)"
+              [value]="opt.id"
+              [disabled]="!opt.is_available"
+            >
+              {{ opt.name }}
+              <ng-container *ngIf="+opt.price_delta > 0">
+                (+{{ +opt.price_delta | currency: 'EUR':'symbol':'1.2-2':'it' }})
+              </ng-container>
+            </option>
+          </select>
+          <div class="ingredient-chips mt-2" *ngIf="selectedSupplementOptions(sg).length">
+            <span
+              class="ingredient-chip ingredient-chip--supplement"
+              *ngFor="let opt of selectedSupplementOptions(sg)"
+            >
+              <span class="ingredient-chip__restore" aria-hidden="true">+</span>
+              {{ opt.name }}
+              <ng-container *ngIf="+opt.price_delta > 0">
+                <span class="text-muted small ms-1">
+                  +{{ +opt.price_delta | currency: 'EUR':'symbol':'1.2-2':'it' }}
+                </span>
+              </ng-container>
+              <button
+                type="button"
+                class="ingredient-chip__remove"
+                (click)="removeSupplement(sg, opt)"
+                [attr.aria-label]="'Rimuovi ' + opt.name"
+              >
+                ×
+              </button>
+            </span>
+          </div>
+          <p class="small text-muted mt-1 mb-0">Scegli dalla lista: il supplemento appare come chip con +.</p>
+        </div>
+
+        <div class="alert alert-warning py-2" *ngIf="!product.is_available">
+          Prodotto temporaneamente non disponibile.
+        </div>
+
+        <form class="customizer" (ngSubmit)="addToCart()" *ngIf="product.is_available">
+          <div class="mb-4" *ngFor="let group of otherOptionGroups">
+            <h2 class="h6 mb-2">
+              {{ group.name }}
+              <span class="text-danger" *ngIf="group.is_required">*</span>
+              <span class="text-muted fw-normal small" *ngIf="group.max_select > 1">
+                (fino a {{ group.max_select }})
+              </span>
+            </h2>
+            <div class="d-flex flex-column gap-2">
+              <label
+                class="option-row"
+                *ngFor="let opt of group.options"
+                [class.disabled]="!opt.is_available"
+                [class.selected]="isSelected(group.id, opt.id)"
+              >
+                <input
+                  class="form-check-input me-2"
+                  [type]="group.max_select === 1 ? 'radio' : 'checkbox'"
+                  [name]="'group-' + group.id"
+                  [checked]="isSelected(group.id, opt.id)"
+                  [disabled]="!opt.is_available"
+                  (change)="toggleOption(group, opt)"
+                />
+                <span class="flex-grow-1">{{ opt.name }}</span>
+                <span class="text-muted small" *ngIf="+opt.price_delta > 0">
+                  +{{ +opt.price_delta | currency: 'EUR':'symbol':'1.2-2':'it' }}
+                </span>
+                <span class="text-muted small" *ngIf="+opt.price_delta === 0">incluso</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="qty">Quantità</label>
+            <div class="quantity-control" id="qty">
+              <button type="button" class="btn btn-outline-secondary" (click)="changeQuantity(-1)" aria-label="Diminuisci quantità">−</button>
+              <span class="quantity-value" aria-live="polite">{{ quantity }}</span>
+              <button type="button" class="btn btn-outline-secondary" (click)="changeQuantity(1)" aria-label="Aumenta quantità">+</button>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="notes">Note per la cucina</label>
+            <textarea
+              id="notes"
+              class="form-control"
+              rows="2"
+              maxlength="500"
+              [(ngModel)]="notes"
+              name="notes"
+              placeholder="Es. cottura ben cotta…"
+            ></textarea>
+          </div>
+
+          <div class="alert alert-danger py-2" *ngIf="validationError" role="alert">{{ validationError }}</div>
+
+          <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+            <div>
+              <span class="small text-muted d-block text-uppercase fw-bold">Totale riga</span>
+              <strong class="price">{{ lineTotal | currency: 'EUR':'symbol':'1.2-2':'it' }}</strong>
+            </div>
+            <button type="submit" class="theme-btn" [disabled]="submitting">
+              <span *ngIf="submitting" class="spinner-border spinner-border-sm me-2" role="status"></span>
+              <i class="bi" [class.bi-cart-plus]="!added" [class.bi-check2]="added" aria-hidden="true"></i>
+              {{ added ? 'Aggiunto!' : 'Aggiungi al carrello' }}
+            </button>
+            <button type="button" class="btn btn-outline-primary" *ngIf="added" (click)="goToCart()">
+              Vai al carrello
+            </button>
+          </div>
+        </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

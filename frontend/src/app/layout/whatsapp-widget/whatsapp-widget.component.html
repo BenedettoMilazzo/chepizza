@@ -1,0 +1,14 @@
+<a
+  *ngIf="visible && href"
+  class="wa-widget"
+  [class.wa-widget--left]="position === 'left'"
+  [class.wa-widget--right]="position !== 'left'"
+  [href]="href"
+  target="_blank"
+  rel="noopener noreferrer"
+  [attr.aria-label]="label"
+  [attr.title]="label"
+>
+  <i class="bi bi-whatsapp" aria-hidden="true"></i>
+  <span class="wa-widget__label d-none d-sm-inline">{{ buttonLabel }}</span>
+</a>

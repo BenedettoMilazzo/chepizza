@@ -1,0 +1,10 @@
+@import 'styles/variables';
+
+.gallery-thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: $color-bg;
+}
+

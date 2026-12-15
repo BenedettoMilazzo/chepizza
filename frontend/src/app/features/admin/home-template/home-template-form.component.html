@@ -1,0 +1,1185 @@
+<div class="admin-page">
+  <div class="admin-page-head">
+    <div>
+      <h1 class="admin-page-title h3 admin-page-head__title">
+        <i class="bi bi-layout-wtf"></i>
+        <span>Template Home</span>
+      </h1>
+      <p class="admin-page-head__sub">Modifica navbar, footer, sezioni della home e newsletter.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-admin-secondary btn-sm" (click)="resetDefaults()" [disabled]="saving || loading">
+        <i class="bi bi-arrow-counterclockwise"></i> Reset default
+      </button>
+      <button type="button" class="btn btn-admin-primary btn-sm" (click)="save()" [disabled]="saving || loading">
+        <i class="bi bi-check2-circle"></i> {{ saving ? 'Salvataggio…' : 'Salva' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="error" role="alert">{{ error }}</div>
+  <div class="alert alert-success" *ngIf="success" role="alert">{{ success }}</div>
+
+  <div *ngIf="loading" class="text-muted py-5 text-center">Caricamento template…</div>
+
+  <div class="settings-layout" *ngIf="!loading">
+    <nav class="settings-tabs card border-0 shadow-sm">
+      <button
+        type="button"
+        class="settings-tabs__btn"
+        *ngFor="let tab of tabs"
+        [class.is-active]="activeTab === tab.id"
+        (click)="setTab(tab.id)"
+      >
+        <i class="bi" [ngClass]="tab.icon"></i>
+        <span>{{ tab.label }}</span>
+      </button>
+    </nav>
+
+    <div class="card border-0 shadow-sm p-3 p-md-4">
+      <!-- CHROME -->
+      <div *ngIf="activeTab === 'chrome'">
+        <div class="settings-panel__head">
+          <h2 class="h5 mb-1">Chrome sito</h2>
+          <p class="text-muted small mb-0">Top bar, navbar e footer (logo in Impostazioni → Branding).</p>
+        </div>
+
+        <h3 class="settings-section-title"><i class="bi bi-info-square"></i> Top bar</h3>
+        <div class="row g-3 mb-2">
+          <div class="col-6 col-md-4 col-lg-2" *ngFor="let t of [
+            { key: 'show', label: 'Mostra top bar' },
+            { key: 'show_address', label: 'Indirizzo' },
+            { key: 'show_email', label: 'Email' },
+            { key: 'show_hours', label: 'Orari' },
+            { key: 'show_social', label: 'Social' },
+            { key: 'show_follow', label: 'Follow Us' }
+          ]">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" [(ngModel)]="$any(chrome.topbar)[t.key]" [name]="'tb_' + t.key" [id]="'tb_' + t.key" />
+              <label class="form-check-label" [for]="'tb_' + t.key">{{ t.label }}</label>
+            </div>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Indirizzo (override, vuoto = da Impostazioni)</label>
+            <div class="settings-input">
+              <i class="bi bi-geo-alt"></i>
+              <input class="form-control" [(ngModel)]="chrome.topbar!.address_text" name="topbar_addr" placeholder="Via Padova 108/110, Catania" />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Etichetta orari (fallback)</label>
+            <div class="settings-input">
+              <i class="bi bi-clock"></i>
+              <input class="form-control" [(ngModel)]="chrome.topbar!.hours_label" name="topbar_hours" placeholder="Lun–Dom 18:00–23:30" />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Testo “Follow Us”</label>
+            <div class="settings-input">
+              <i class="bi bi-hand-thumbs-up"></i>
+              <input class="form-control" [(ngModel)]="chrome.topbar!.follow_label" name="topbar_follow" placeholder="Seguici" />
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Facebook URL</label>
+            <div class="settings-input">
+              <i class="bi bi-facebook"></i>
+              <input class="form-control" [(ngModel)]="chrome.topbar!.facebook_url" name="topbar_fb" placeholder="https://facebook.com/…" />
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Instagram URL</label>
+            <div class="settings-input">
+              <i class="bi bi-instagram"></i>
+              <input class="form-control" [(ngModel)]="chrome.topbar!.instagram_url" name="topbar_ig" placeholder="https://instagram.com/…" />
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">WhatsApp URL</label>
+            <div class="settings-input">
+              <i class="bi bi-whatsapp"></i>
+              <input class="form-control" [(ngModel)]="chrome.topbar!.whatsapp_url" name="topbar_wa" placeholder="https://wa.me/39…" />
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Telefono URL</label>
+            <div class="settings-input">
+              <i class="bi bi-telephone"></i>
+              <input class="form-control" [(ngModel)]="chrome.topbar!.phone_url" name="topbar_tel" placeholder="tel:+39…" />
+            </div>
+          </div>
+        </div>
+
+        <h3 class="settings-section-title"><i class="bi bi-menu-button-wide"></i> Navbar</h3>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label">CTA label</label>
+            <div class="settings-input">
+              <i class="bi bi-bag-check"></i>
+              <input class="form-control" [(ngModel)]="chrome.navbar!.cta_label" name="nav_cta" placeholder="Ordina ora" />
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">CTA link</label>
+            <div class="settings-input">
+              <i class="bi bi-link-45deg"></i>
+              <input class="form-control" [(ngModel)]="chrome.navbar!.cta_link" name="nav_cta_link" placeholder="/menu" />
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Sottotitolo telefono</label>
+            <div class="settings-input">
+              <i class="bi bi-chat-quote"></i>
+              <input class="form-control" [(ngModel)]="chrome.navbar!.phone_subtitle" name="nav_phone_sub" placeholder="Consegna in 25 minuti!" />
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Placeholder ricerca</label>
+            <div class="settings-input">
+              <i class="bi bi-search"></i>
+              <input class="form-control" [(ngModel)]="chrome.navbar!.search_placeholder" name="nav_search_ph" placeholder="Cerca nel menu…" />
+            </div>
+          </div>
+          <div class="col-6 col-md-3" *ngFor="let t of [
+            { key: 'show_search', label: 'Ricerca' },
+            { key: 'show_phone', label: 'Telefono' },
+            { key: 'show_cart', label: 'Carrello' },
+            { key: 'show_cta', label: 'CTA Ordina' }
+          ]">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" [(ngModel)]="$any(chrome.navbar)[t.key]" [name]="'nv_' + t.key" [id]="'nv_' + t.key" />
+              <label class="form-check-label" [for]="'nv_' + t.key">{{ t.label }}</label>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="form-label mb-0">Voci menu <span class="text-muted fw-normal small">(trascina per riordinare)</span></label>
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="addNavLink()">
+              <i class="bi bi-plus-lg"></i> Aggiungi
+            </button>
+          </div>
+          <div
+            class="ht-link-list"
+            cdkDropList
+            (cdkDropListDropped)="dropNavLink($event)"
+          >
+            <div
+              class="ht-link-row"
+              *ngFor="let link of chrome.navbar!.links; let i = index; trackBy: trackByIndex"
+              cdkDrag
+              [cdkDragDisabled]="false"
+            >
+              <button type="button" class="ht-drag-handle btn btn-sm btn-light" cdkDragHandle aria-label="Trascina">
+                <i class="bi bi-grip-vertical"></i>
+              </button>
+              <div class="form-check form-switch mb-0" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  [(ngModel)]="link.enabled"
+                  [name]="'nav_en_' + i"
+                  [attr.aria-label]="'Attiva ' + (link.label || 'voce')"
+                />
+              </div>
+              <input class="form-control form-control-sm" [(ngModel)]="link.label" [name]="'nav_lb_' + i" placeholder="Label" />
+              <input class="form-control form-control-sm" [(ngModel)]="link.path" [name]="'nav_pt_' + i" placeholder="/path" />
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                (click)="removeNavLink(i); $event.stopPropagation()"
+                (mousedown)="$event.stopPropagation()"
+                aria-label="Rimuovi"
+                title="Rimuovi voce"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+              <div *cdkDragPlaceholder class="ht-link-row ht-link-row--placeholder"></div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="settings-section-title"><i class="bi bi-layout-text-sidebar-reverse"></i> Footer</h3>
+
+        <div class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="form-label mb-0">Ordine colonne <span class="text-muted fw-normal small">(drag &amp; drop)</span></label>
+          </div>
+          <p class="text-muted small mb-2">Trascina per riordinare le colonne del footer sul sito. Usa gli switch per mostrare/nascondere.</p>
+          <div class="ht-link-list" cdkDropList (cdkDropListDropped)="dropFooterColumn($event)">
+            <div class="ht-link-row" *ngFor="let colId of footerColumns" cdkDrag>
+              <button type="button" class="ht-drag-handle btn btn-sm btn-light" cdkDragHandle aria-label="Trascina colonna">
+                <i class="bi bi-grip-vertical"></i>
+              </button>
+              <div class="form-check form-switch mb-0" *ngIf="footerColumnMeta[colId].visibilityKey; else brandAlways">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  [checked]="isFooterColumnVisible(colId)"
+                  (change)="setFooterColumnVisible(colId, $any($event.target).checked)"
+                  [name]="'ft_col_' + colId"
+                  [id]="'ft_col_' + colId"
+                />
+              </div>
+              <ng-template #brandAlways>
+                <span class="badge text-bg-secondary">sempre</span>
+              </ng-template>
+              <span class="fw-semibold flex-grow-1">{{ footerColumnMeta[colId].label }}</span>
+              <button
+                *ngIf="colId === 'contacts'"
+                type="button"
+                class="btn btn-sm btn-outline-primary"
+                (click)="contactsEditorOpen = !contactsEditorOpen"
+              >
+                <i class="bi bi-pencil"></i> Modifica
+              </button>
+              <div *cdkDragPlaceholder class="ht-link-row ht-link-row--placeholder"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-block mb-4" *ngIf="contactsEditorOpen">
+          <div class="settings-block__head">
+            <h4 class="h6 mb-0"><i class="bi bi-geo-alt"></i> Colonna contatti</h4>
+            <p class="text-muted small mb-0">
+              Titolo colonna, righe personalizzate (telefono, email, sede…) e URL social.
+            </p>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Titolo colonna</label>
+              <div class="settings-input">
+                <i class="bi bi-type"></i>
+                <input class="form-control" [(ngModel)]="chrome.footer!.address_title" name="ft_addr_t" placeholder="Contatti" />
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <label class="form-label mb-0">Righe contatti <span class="text-muted fw-normal small">(drag)</span></label>
+                <div class="d-flex flex-wrap gap-1">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="insertContactFromProfile('phone')">+ Telefono</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="insertContactFromProfile('email')">+ Email</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="insertContactFromProfile('address')">+ Indirizzo</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="insertContactFromProfile('hours')">+ Orari</button>
+                  <button type="button" class="btn btn-sm btn-outline-primary" (click)="populateContactRowsFromProfile()">Popola da profilo</button>
+                  <button type="button" class="btn btn-sm btn-primary" (click)="addContactRow()">
+                    <i class="bi bi-plus-lg"></i> Aggiungi
+                  </button>
+                </div>
+              </div>
+              <p class="small text-muted mb-2" *ngIf="!(chrome.footer!.contact_rows?.length)">
+                Nessuna riga: sul sito restano indirizzo e orari automatici dal
+                <a routerLink="/admin/impostazioni/profile">profilo</a>.
+                Aggiungi righe per personalizzare (es. «Telefono: …», «Email: …»).
+              </p>
+              <div
+                class="ht-link-list ht-contact-list"
+                cdkDropList
+                (cdkDropListDropped)="dropContactRow($event)"
+                *ngIf="chrome.footer!.contact_rows?.length"
+              >
+                <div
+                  class="ht-contact-row"
+                  *ngFor="let row of chrome.footer!.contact_rows; let i = index"
+                  cdkDrag
+                >
+                  <button type="button" class="ht-drag-handle btn btn-sm btn-light" cdkDragHandle aria-label="Trascina">
+                    <i class="bi bi-grip-vertical"></i>
+                  </button>
+                  <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" [(ngModel)]="row.enabled" [name]="'fcr_en_' + i" />
+                  </div>
+                  <input
+                    class="form-control form-control-sm"
+                    [(ngModel)]="row.label"
+                    [name]="'fcr_lb_' + i"
+                    placeholder="Etichetta (es. Telefono)"
+                  />
+                  <textarea
+                    class="form-control form-control-sm"
+                    rows="2"
+                    [(ngModel)]="row.value"
+                    [name]="'fcr_val_' + i"
+                    placeholder="Valore"
+                  ></textarea>
+                  <input
+                    class="form-control form-control-sm"
+                    [(ngModel)]="row.href"
+                    [name]="'fcr_href_' + i"
+                    placeholder="Link opz. (tel:, mailto:, https://)"
+                  />
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeContactRow(i)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                  <div *cdkDragPlaceholder class="ht-contact-row ht-contact-row--placeholder"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Facebook URL</label>
+              <div class="settings-input">
+                <i class="bi bi-facebook"></i>
+                <input class="form-control" [(ngModel)]="chrome.footer!.facebook_url" name="ft_fb" placeholder="https://facebook.com/…" />
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Instagram URL</label>
+              <div class="settings-input">
+                <i class="bi bi-instagram"></i>
+                <input class="form-control" [(ngModel)]="chrome.footer!.instagram_url" name="ft_ig" placeholder="https://instagram.com/…" />
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">WhatsApp URL</label>
+              <div class="settings-input">
+                <i class="bi bi-whatsapp"></i>
+                <input class="form-control" [(ngModel)]="chrome.footer!.whatsapp_url" name="ft_wa" placeholder="https://wa.me/39…" />
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Telefono URL</label>
+              <div class="settings-input">
+                <i class="bi bi-telephone"></i>
+                <input class="form-control" [(ngModel)]="chrome.footer!.phone_url" name="ft_tel" placeholder="tel:+39…" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Testo about (colonna brand)</label>
+          <div class="settings-input settings-input--textarea">
+            <i class="bi bi-text-paragraph"></i>
+            <textarea class="form-control" rows="3" [(ngModel)]="chrome.footer!.about_text" name="footer_about" placeholder="Breve presentazione del ristorante…"></textarea>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Testo collaborazione</label>
+          <div class="settings-input">
+            <i class="bi bi-people"></i>
+            <input class="form-control" [(ngModel)]="chrome.footer!.collaborate_text" name="footer_collab" placeholder="Vuoi collaborare con noi?" />
+          </div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-md-4 col-lg-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" [(ngModel)]="chrome.footer!.show_social" name="ft_show_social" id="ft_show_social" />
+              <label class="form-check-label" for="ft_show_social">Social in brand</label>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" [(ngModel)]="chrome.footer!.show_payment_cards" name="ft_show_cards" id="ft_show_cards" />
+              <label class="form-check-label" for="ft_show_cards">Carte pagamento</label>
+            </div>
+          </div>
+        </div>
+        <div class="mb-3" *ngIf="chrome.footer!.show_payment_cards !== false">
+          <label class="form-label">Immagine metodi di pagamento (footer bottom)</label>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <img
+              *ngIf="paymentCardsPreview"
+              [src]="paymentCardsPreview"
+              alt="Anteprima carte"
+              class="footer-payment-preview"
+              [ngStyle]="paymentCardsPreviewStyles"
+            />
+            <div class="flex-grow-1" style="min-width: 220px">
+              <input
+                type="file"
+                accept="image/*"
+                class="form-control form-control-sm mb-2"
+                (change)="onPaymentCardsUpload($event)"
+              />
+              <label class="form-label small mb-1" for="ft_pay_h">Altezza (px)</label>
+              <div class="d-flex align-items-center gap-2">
+                <input
+                  id="ft_pay_h"
+                  type="range"
+                  class="form-range flex-grow-1 mb-0"
+                  [min]="paymentCardsHeightMin"
+                  [max]="paymentCardsHeightMax"
+                  [(ngModel)]="paymentCardsHeight"
+                  name="ft_pay_h_range"
+                />
+                <input
+                  type="number"
+                  class="form-control form-control-sm"
+                  style="max-width: 5.5rem"
+                  [min]="paymentCardsHeightMin"
+                  [max]="paymentCardsHeightMax"
+                  [(ngModel)]="paymentCardsHeight"
+                  name="ft_pay_h_num"
+                />
+                <span class="small text-muted text-nowrap">{{ paymentCardsHeight }}px</span>
+              </div>
+              <div class="form-text">
+                PNG/WebP consigliato. Altezza {{ paymentCardsHeightMin }}–{{ paymentCardsHeightMax }}px (default {{ paymentCardsHeightDefault }}).
+                Salva il template dopo le modifiche.
+              </div>
+              <button
+                type="button"
+                class="btn btn-link btn-sm px-0"
+                *ngIf="chrome.footer!.payment_cards_image"
+                (click)="clearPaymentCardsImage()"
+              >
+                Ripristina immagine predefinita
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="form-label">Etichetta download app</label>
+            <div class="settings-input">
+              <i class="bi bi-phone"></i>
+              <input class="form-control" [(ngModel)]="chrome.footer!.app_download_label" name="ft_app_lb" placeholder="Scarica l'app" />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">URL Google Play</label>
+            <div class="settings-input">
+              <i class="bi bi-google-play"></i>
+              <input class="form-control" [(ngModel)]="chrome.footer!.play_store_url" name="ft_play" placeholder="https://play.google.com/store/apps/details?id=…" />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">URL App Store</label>
+            <div class="settings-input">
+              <i class="bi bi-apple"></i>
+              <input class="form-control" [(ngModel)]="chrome.footer!.apple_store_url" name="ft_apple" placeholder="https://apps.apple.com/…" />
+            </div>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label">Titolo quick links</label>
+            <div class="settings-input">
+              <i class="bi bi-type"></i>
+              <input class="form-control" [(ngModel)]="chrome.footer!.quick_links_title" name="ft_ql_t" placeholder="Link rapidi" />
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Titolo account</label>
+            <div class="settings-input">
+              <i class="bi bi-type"></i>
+              <input class="form-control" [(ngModel)]="chrome.footer!.account_title" name="ft_acc_t" placeholder="Il mio account" />
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Titolo ordina</label>
+            <div class="settings-input">
+              <i class="bi bi-type"></i>
+              <input class="form-control" [(ngModel)]="chrome.footer!.order_title" name="ft_ord_t" placeholder="Ordina online" />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Sottotitolo ordina</label>
+            <div class="settings-input">
+              <i class="bi bi-chat-quote"></i>
+              <input class="form-control" [(ngModel)]="chrome.footer!.order_subtitle" name="ft_ord_sub" placeholder="Asporto e delivery" />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Titolo assistenza</label>
+            <div class="settings-input">
+              <i class="bi bi-headset"></i>
+              <input class="form-control" [(ngModel)]="chrome.footer!.support_title" name="ft_sup_t" placeholder="Assistenza" />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Telefono assistenza</label>
+            <div class="settings-input">
+              <i class="bi bi-telephone"></i>
+              <input class="form-control" [(ngModel)]="chrome.footer!.support_phone" name="ft_sup_ph" placeholder="+39 342 …" />
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3 mt-2">
+          <label class="form-label">Testo bottom footer (copyright)</label>
+          <app-admin-html-editor
+            [(ngModel)]="chrome.footer!.copyright_html"
+            name="ft_copy_html"
+            [rows]="8"
+            [placeholder]="copyrightPlaceholder"
+            generateContext="Testo copyright footer bottom di Che Pizza Catania, con eventuali link Privacy/Cookie e crediti"
+          ></app-admin-html-editor>
+          <div class="d-flex flex-wrap gap-1 mt-2">
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              *ngFor="let t of copyrightTokens"
+              (click)="insertCopyrightToken(t.token)"
+            >
+              {{ t.label }}
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="insertCreditLink()">
+              + Link “realizzato da”
+            </button>
+          </div>
+          <div class="form-text">
+            Usa l’editor (Visuale/Codice) per inserire link. I token vengono sostituiti dai valori in
+            <a routerLink="/admin/impostazioni/profile">Profilo</a>
+            (P.IVA, ATECO, ragione sociale, telefono, email, indirizzo).
+          </div>
+        </div>
+
+        <div class="row g-4 mt-2">
+          <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label mb-0">Quick links <span class="text-muted fw-normal small">(drag)</span></label>
+              <button type="button" class="btn btn-sm btn-outline-primary" (click)="addFooterLink('quick_links')">
+                <i class="bi bi-plus-lg"></i> Aggiungi
+              </button>
+            </div>
+            <div class="ht-link-list" cdkDropList (cdkDropListDropped)="dropFooterLink('quick_links', $event)">
+              <div
+                class="ht-link-row"
+                *ngFor="let link of chrome.footer!.quick_links; let i = index; trackBy: trackByIndex"
+                cdkDrag
+              >
+                <button type="button" class="ht-drag-handle btn btn-sm btn-light" cdkDragHandle aria-label="Trascina">
+                  <i class="bi bi-grip-vertical"></i>
+                </button>
+                <div class="form-check form-switch mb-0" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()">
+                  <input class="form-check-input" type="checkbox" [(ngModel)]="link.enabled" [name]="'fql_en_' + i" />
+                </div>
+                <input class="form-control form-control-sm" [(ngModel)]="link.label" [name]="'fql_lb_' + i" />
+                <input class="form-control form-control-sm" [(ngModel)]="link.path" [name]="'fql_pt_' + i" />
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  (click)="removeFooterLink('quick_links', i); $event.stopPropagation()"
+                  (mousedown)="$event.stopPropagation()"
+                  aria-label="Rimuovi"
+                  title="Rimuovi voce"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+                <div *cdkDragPlaceholder class="ht-link-row ht-link-row--placeholder"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label mb-0">Link account <span class="text-muted fw-normal small">(drag)</span></label>
+              <button type="button" class="btn btn-sm btn-outline-primary" (click)="addFooterLink('account_links')">
+                <i class="bi bi-plus-lg"></i> Aggiungi
+              </button>
+            </div>
+            <div class="ht-link-list" cdkDropList (cdkDropListDropped)="dropFooterLink('account_links', $event)">
+              <div
+                class="ht-link-row"
+                *ngFor="let link of chrome.footer!.account_links; let i = index; trackBy: trackByIndex"
+                cdkDrag
+              >
+                <button type="button" class="ht-drag-handle btn btn-sm btn-light" cdkDragHandle aria-label="Trascina">
+                  <i class="bi bi-grip-vertical"></i>
+                </button>
+                <div class="form-check form-switch mb-0" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()">
+                  <input class="form-check-input" type="checkbox" [(ngModel)]="link.enabled" [name]="'fac_en_' + i" />
+                </div>
+                <input class="form-control form-control-sm" [(ngModel)]="link.label" [name]="'fac_lb_' + i" />
+                <input class="form-control form-control-sm" [(ngModel)]="link.path" [name]="'fac_pt_' + i" />
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  (click)="removeFooterLink('account_links', i); $event.stopPropagation()"
+                  (mousedown)="$event.stopPropagation()"
+                  aria-label="Rimuovi"
+                  title="Rimuovi voce"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+                <div *cdkDragPlaceholder class="ht-link-row ht-link-row--placeholder"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTIONS LIST -->
+      <div *ngIf="activeTab === 'sections' && !editingSection">
+        <div class="settings-panel__head">
+          <h2 class="h5 mb-1">Sezioni home</h2>
+          <p class="text-muted small mb-0">Attiva, riordina e modifica ogni blocco della homepage.</p>
+        </div>
+
+        <div class="ht-section-list">
+          <div class="ht-section-row" *ngFor="let section of sections; let i = index">
+            <div class="ht-section-row__main">
+              <div class="form-check form-switch mb-0">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  [(ngModel)]="section.enabled"
+                  [name]="'sec_en_' + section.id"
+                  [id]="'sec_en_' + section.id"
+                />
+              </div>
+              <div>
+                <strong>{{ section.label || section.id }}</strong>
+                <div class="text-muted small">{{ section.id }} · sort {{ section.sort }}</div>
+              </div>
+            </div>
+            <div class="ht-section-row__actions">
+              <button type="button" class="admin-action-btn" title="Su" (click)="moveSection(i, -1)" [disabled]="i === 0">
+                <i class="bi bi-arrow-up"></i>
+              </button>
+              <button
+                type="button"
+                class="admin-action-btn"
+                title="Giù"
+                (click)="moveSection(i, 1)"
+                [disabled]="i === sections.length - 1"
+              >
+                <i class="bi bi-arrow-down"></i>
+              </button>
+              <button type="button" class="admin-action-btn" title="Modifica" (click)="openSection(section.id)">
+                <i class="bi bi-pencil"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION EDITOR -->
+      <div *ngIf="activeTab === 'sections' && editingSection as sec">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+          <div>
+            <button type="button" class="btn btn-link btn-sm px-0" (click)="closeSectionEditor()">
+              <i class="bi bi-arrow-left"></i> Torna alla lista
+            </button>
+            <h2 class="h5 mb-0">{{ sec.label || sec.id }}</h2>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="sec.enabled" [name]="'edit_en_' + sec.id" id="edit_en" />
+            <label class="form-check-label" for="edit_en">Attiva</label>
+          </div>
+        </div>
+
+        <!-- Generic text fields for most sections -->
+        <ng-container *ngIf="sec.id !== 'hero' && sec.id !== 'reviews' && sec.id !== 'marquee' && sec.id !== 'why_us'">
+          <div class="row g-3">
+            <div class="col-md-6" *ngIf="sec.content?.['eyebrow'] !== undefined || true">
+              <label class="form-label">Eyebrow</label>
+              <div class="settings-input">
+                <i class="bi bi-chat-left-quote"></i>
+                <input
+                  class="form-control"
+                  [ngModel]="contentStr(sec, 'eyebrow')"
+                  (ngModelChange)="setContentStr(sec, 'eyebrow', $event)"
+                  name="sec_eyebrow"
+                  placeholder="Soprattitolo"
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Titolo</label>
+              <div class="settings-input">
+                <i class="bi bi-type-h1"></i>
+                <input
+                  class="form-control"
+                  [ngModel]="contentStr(sec, 'title') || contentStr(sec, 'title_line1')"
+                  (ngModelChange)="sec.id === 'offer_band' || sec.id === 'delivery_band' ? setContentStr(sec, 'title_line1', $event) : setContentStr(sec, 'title', $event)"
+                  name="sec_title"
+                  placeholder="Titolo sezione"
+                />
+              </div>
+            </div>
+            <div class="col-12" *ngIf="sec.id === 'offer_band' || sec.id === 'delivery_band'">
+              <label class="form-label">Titolo riga 2</label>
+              <div class="settings-input">
+                <i class="bi bi-type"></i>
+                <input
+                  class="form-control"
+                  [ngModel]="contentStr(sec, 'title_line2')"
+                  (ngModelChange)="setContentStr(sec, 'title_line2', $event)"
+                  name="sec_title2"
+                  placeholder="Seconda riga titolo"
+                />
+              </div>
+            </div>
+            <div class="col-12" *ngIf="sec.content?.['text'] !== undefined || ['about','offer_band','delivery_band','contacts'].includes(sec.id)">
+              <label class="form-label">Testo</label>
+              <div class="settings-input settings-input--textarea">
+                <i class="bi bi-text-paragraph"></i>
+                <textarea
+                  class="form-control"
+                  rows="3"
+                  [ngModel]="contentStr(sec, 'text')"
+                  (ngModelChange)="setContentStr(sec, 'text', $event)"
+                  name="sec_text"
+                  placeholder="Testo descrittivo della sezione…"
+                ></textarea>
+              </div>
+            </div>
+            <div class="col-md-6" *ngIf="['today_best_sale','offer_band','about','delivery_band'].includes(sec.id)">
+              <label class="form-label">CTA label</label>
+              <div class="settings-input">
+                <i class="bi bi-cursor"></i>
+                <input
+                  class="form-control"
+                  [ngModel]="contentStr(sec, 'cta_label')"
+                  (ngModelChange)="setContentStr(sec, 'cta_label', $event)"
+                  name="sec_cta"
+                  placeholder="Ordina ora"
+                />
+              </div>
+            </div>
+            <div class="col-md-6" *ngIf="['today_best_sale','offer_band','about','delivery_band'].includes(sec.id)">
+              <label class="form-label">CTA link</label>
+              <div class="settings-input">
+                <i class="bi bi-link-45deg"></i>
+                <input
+                  class="form-control"
+                  [ngModel]="contentStr(sec, 'cta_link')"
+                  (ngModelChange)="setContentStr(sec, 'cta_link', $event)"
+                  name="sec_cta_link"
+                  placeholder="/menu"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mt-1" *ngIf="sec.id === 'delicious_best'">
+            <div class="col-md-6">
+              <label class="form-label">Delicious eyebrow</label>
+              <div class="settings-input">
+                <i class="bi bi-chat-left-quote"></i>
+                <input class="form-control" [ngModel]="contentStr(sec, 'delicious_eyebrow')" (ngModelChange)="setContentStr(sec, 'delicious_eyebrow', $event)" name="del_eye" placeholder="Popular" />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Delicious title</label>
+              <div class="settings-input">
+                <i class="bi bi-type-h1"></i>
+                <input class="form-control" [ngModel]="contentStr(sec, 'delicious_title')" (ngModelChange)="setContentStr(sec, 'delicious_title', $event)" name="del_title" placeholder="Delicious Foods" />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Best eyebrow</label>
+              <div class="settings-input">
+                <i class="bi bi-chat-left-quote"></i>
+                <input class="form-control" [ngModel]="contentStr(sec, 'best_eyebrow')" (ngModelChange)="setContentStr(sec, 'best_eyebrow', $event)" name="best_eye" placeholder="Best" />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Best title</label>
+              <div class="settings-input">
+                <i class="bi bi-type-h1"></i>
+                <input class="form-control" [ngModel]="contentStr(sec, 'best_title')" (ngModelChange)="setContentStr(sec, 'best_title', $event)" name="best_title" placeholder="Food Items" />
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3" *ngIf="['offer_band','about','delivery_band'].includes(sec.id)">
+            <label class="form-label">Immagine</label>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <div class="settings-input flex-grow-1" style="max-width: 28rem">
+                <i class="bi bi-image"></i>
+                <input
+                  class="form-control"
+                  [ngModel]="contentStr(sec, sec.id === 'about' ? 'image_main' : 'image')"
+                  (ngModelChange)="setContentStr(sec, sec.id === 'about' ? 'image_main' : 'image', $event)"
+                  name="sec_img"
+                  placeholder="/storage/… o URL"
+                />
+              </div>
+              <label class="btn btn-outline-secondary btn-sm mb-0">
+                <i class="bi bi-upload"></i> Upload
+                <input type="file" accept="image/*" hidden (change)="onUpload(sec, sec.id === 'about' ? 'image_main' : 'image', $event)" />
+              </label>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- HERO -->
+        <ng-container *ngIf="sec.id === 'hero'">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h3 class="settings-section-title mb-0 mt-0"><i class="bi bi-images"></i> Slide hero</h3>
+            <button type="button" class="btn btn-outline-brand btn-sm" (click)="addHeroSlide(sec)">
+              <i class="bi bi-plus-lg"></i> Aggiungi slide
+            </button>
+          </div>
+          <p class="small text-muted mb-3">
+            Trascina per riordinare. Puoi rimuovere qualsiasi slide (anche l’ultima). Senza slide la hero non compare in home.
+          </p>
+
+          <div
+            class="ht-hero-list"
+            *ngIf="contentList(sec, 'slides').length; else noHeroSlides"
+            cdkDropList
+            (cdkDropListDropped)="dropHeroSlide(sec, $event)"
+          >
+            <div
+              class="ht-card ht-hero-card"
+              *ngFor="let slide of contentList(sec, 'slides'); let si = index"
+              cdkDrag
+            >
+              <div class="ht-hero-card__head">
+                <button type="button" class="ht-drag-handle btn btn-sm btn-light" cdkDragHandle aria-label="Trascina slide">
+                  <i class="bi bi-grip-vertical"></i>
+                </button>
+                <button type="button" class="ht-hero-card__toggle" (click)="toggleHeroSlide(si)">
+                  <span class="ht-hero-thumb" *ngIf="slidePreviewUrl(slide); else noThumb">
+                    <img [src]="slidePreviewUrl(slide)" alt="" />
+                  </span>
+                  <ng-template #noThumb>
+                    <span class="ht-hero-thumb ht-hero-thumb--empty"><i class="bi bi-image"></i></span>
+                  </ng-template>
+                  <span class="ht-hero-card__meta">
+                    <strong>Slide {{ si + 1 }}</strong>
+                    <span class="text-muted small d-block text-truncate">{{ slideTitle(slide, si) }}</span>
+                  </span>
+                  <i class="bi" [ngClass]="isHeroSlideOpen(si) ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  (click)="removeHeroSlide(sec, si)"
+                  title="Rimuovi slide"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+
+              <div class="ht-hero-card__body" *ngIf="isHeroSlideOpen(si) && asRecord(slide) as s">
+                <div class="row g-2">
+                  <div class="col-md-4">
+                    <label class="form-label">Eyebrow</label>
+                    <div class="settings-input">
+                      <i class="bi bi-chat-left-quote"></i>
+                      <input class="form-control" [ngModel]="strField(s, 'eyebrow')" (ngModelChange)="setStrField(s, 'eyebrow', $event)" [name]="'hs_eye_' + si" placeholder="Soprattitolo" />
+                    </div>
+                  </div>
+                  <div class="col-md-8">
+                    <label class="form-label">Kicker</label>
+                    <div class="settings-input">
+                      <i class="bi bi-quote"></i>
+                      <input class="form-control" [ngModel]="strField(s, 'kicker')" (ngModelChange)="setStrField(s, 'kicker', $event)" [name]="'hs_kick_' + si" placeholder="Frase di impatto" />
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Titolo 1</label>
+                    <div class="settings-input">
+                      <i class="bi bi-type-h1"></i>
+                      <input class="form-control" [ngModel]="strField(s, 'title_line1')" (ngModelChange)="setStrField(s, 'title_line1', $event)" [name]="'hs_t1_' + si" placeholder="Prima riga" />
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Titolo 2</label>
+                    <div class="settings-input">
+                      <i class="bi bi-type"></i>
+                      <input class="form-control" [ngModel]="strField(s, 'title_line2')" (ngModelChange)="setStrField(s, 'title_line2', $event)" [name]="'hs_t2_' + si" placeholder="Seconda riga" />
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Watermark</label>
+                    <div class="settings-input">
+                      <i class="bi bi-fonts"></i>
+                      <input class="form-control" [ngModel]="strField(s, 'watermark')" (ngModelChange)="setStrField(s, 'watermark', $event)" [name]="'hs_wm_' + si" placeholder="PIZZA" />
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Offer badge</label>
+                    <div class="settings-input">
+                      <i class="bi bi-percent"></i>
+                      <input class="form-control" [ngModel]="strField(s, 'offer')" (ngModelChange)="setStrField(s, 'offer', $event)" [name]="'hs_off_' + si" placeholder="−20%" />
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Link</label>
+                    <div class="settings-input">
+                      <i class="bi bi-link-45deg"></i>
+                      <input class="form-control" [ngModel]="strField(s, 'link')" (ngModelChange)="setStrField(s, 'link', $event)" [name]="'hs_link_' + si" placeholder="/menu" />
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Alt</label>
+                    <div class="settings-input">
+                      <i class="bi bi-card-text"></i>
+                      <input class="form-control" [ngModel]="strField(s, 'alt')" (ngModelChange)="setStrField(s, 'alt', $event)" [name]="'hs_alt_' + si" placeholder="Descrizione immagine" />
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Immagine</label>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                      <div class="ht-hero-preview" *ngIf="slidePreviewUrl(slide)">
+                        <img [src]="slidePreviewUrl(slide)" alt="" />
+                      </div>
+                      <div class="settings-input flex-grow-1" style="max-width: 28rem">
+                        <i class="bi bi-image"></i>
+                        <input class="form-control" [ngModel]="strField(s, 'image')" (ngModelChange)="setStrField(s, 'image', $event)" [name]="'hs_img_' + si" placeholder="/storage/… o URL" />
+                      </div>
+                      <label class="btn btn-outline-secondary btn-sm mb-0">
+                        <i class="bi bi-upload"></i> Upload
+                        <input type="file" accept="image/*" hidden (change)="onUpload(sec, 'image', $event, si)" />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div *cdkDragPlaceholder class="ht-card ht-hero-card ht-hero-card--placeholder"></div>
+            </div>
+          </div>
+
+          <ng-template #noHeroSlides>
+            <div class="ht-hero-empty text-center py-4 px-3 mb-3">
+              <i class="bi bi-images d-block fs-2 text-muted mb-2"></i>
+              <p class="mb-2">Nessuna slide. Aggiungine una per mostrare la hero in home.</p>
+              <button type="button" class="btn theme-btn btn-sm" (click)="addHeroSlide(sec)">
+                <i class="bi bi-plus-lg"></i> Aggiungi la prima slide
+              </button>
+            </div>
+          </ng-template>
+
+          <h3 class="settings-section-title"><i class="bi bi-stars"></i> Feature sotto hero</h3>
+          <div class="ht-card" *ngFor="let feat of contentList(sec, 'features'); let fi = index">
+            <div class="row g-2" *ngIf="asRecord(feat) as f">
+              <div class="col-md-3">
+                <label class="form-label">Icona (bi-*)</label>
+                <div class="settings-input">
+                  <i class="bi bi-emoji-smile"></i>
+                  <input class="form-control" [ngModel]="strField(f, 'icon')" (ngModelChange)="setStrField(f, 'icon', $event)" [name]="'hf_ic_' + fi" placeholder="bi-truck" />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Titolo</label>
+                <div class="settings-input">
+                  <i class="bi bi-type"></i>
+                  <input class="form-control" [ngModel]="strField(f, 'title')" (ngModelChange)="setStrField(f, 'title', $event)" [name]="'hf_ti_' + fi" placeholder="Titolo" />
+                </div>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label">Testo</label>
+                <div class="settings-input">
+                  <i class="bi bi-text-left"></i>
+                  <input class="form-control" [ngModel]="strField(f, 'text')" (ngModelChange)="setStrField(f, 'text', $event)" [name]="'hf_tx_' + fi" placeholder="Descrizione breve" />
+                </div>
+              </div>
+              <div class="col-md-1 d-flex align-items-end">
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeFeature(sec, fi)" aria-label="Rimuovi"><i class="bi bi-trash"></i></button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-outline-brand btn-sm" (click)="addFeature(sec)">
+            <i class="bi bi-plus-lg"></i> Aggiungi feature
+          </button>
+        </ng-container>
+
+        <!-- WHY US -->
+        <ng-container *ngIf="sec.id === 'why_us'">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Eyebrow</label>
+              <div class="settings-input">
+                <i class="bi bi-chat-left-quote"></i>
+                <input class="form-control" [ngModel]="contentStr(sec, 'eyebrow')" (ngModelChange)="setContentStr(sec, 'eyebrow', $event)" name="wu_eye" placeholder="Perché noi" />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Titolo</label>
+              <div class="settings-input">
+                <i class="bi bi-type-h1"></i>
+                <input class="form-control" [ngModel]="contentStr(sec, 'title')" (ngModelChange)="setContentStr(sec, 'title', $event)" name="wu_title" placeholder="Titolo sezione" />
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Immagine centrale</label>
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <div class="settings-input flex-grow-1" style="max-width: 28rem">
+                  <i class="bi bi-image"></i>
+                  <input class="form-control" [ngModel]="contentStr(sec, 'image')" (ngModelChange)="setContentStr(sec, 'image', $event)" name="wu_img" placeholder="/storage/… o URL" />
+                </div>
+                <label class="btn btn-outline-secondary btn-sm mb-0">
+                  <i class="bi bi-upload"></i> Upload
+                  <input type="file" accept="image/*" hidden (change)="onUpload(sec, 'image', $event)" />
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="ht-card" *ngFor="let feat of contentList(sec, 'features'); let fi = index">
+            <div class="row g-2" *ngIf="asRecord(feat) as f">
+              <div class="col-md-3">
+                <div class="settings-input">
+                  <i class="bi bi-emoji-smile"></i>
+                  <input class="form-control" placeholder="bi-heart" [ngModel]="strField(f, 'icon')" (ngModelChange)="setStrField(f, 'icon', $event)" [name]="'wu_ic_' + fi" />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="settings-input">
+                  <i class="bi bi-type"></i>
+                  <input class="form-control" placeholder="Titolo" [ngModel]="strField(f, 'title')" (ngModelChange)="setStrField(f, 'title', $event)" [name]="'wu_ti_' + fi" />
+                </div>
+              </div>
+              <div class="col-md-5">
+                <div class="settings-input">
+                  <i class="bi bi-text-left"></i>
+                  <input class="form-control" placeholder="Testo" [ngModel]="strField(f, 'text')" (ngModelChange)="setStrField(f, 'text', $event)" [name]="'wu_tx_' + fi" />
+                </div>
+              </div>
+              <div class="col-md-1 d-flex align-items-end">
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeFeature(sec, fi)" aria-label="Rimuovi"><i class="bi bi-trash"></i></button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-outline-brand btn-sm" (click)="addFeature(sec)"><i class="bi bi-plus-lg"></i> Aggiungi feature</button>
+        </ng-container>
+
+        <!-- MARQUEE -->
+        <ng-container *ngIf="sec.id === 'marquee'">
+          <label class="form-label">Voci marquee (separate da virgola)</label>
+          <div class="settings-input settings-input--textarea">
+            <i class="bi bi-fonts"></i>
+            <textarea
+              class="form-control"
+              rows="3"
+              [ngModel]="marqueeText(sec)"
+              (ngModelChange)="setMarqueeText(sec, $event)"
+              name="marquee_items"
+              placeholder="Pizza, Burger, Delivery, Fresco…"
+            ></textarea>
+          </div>
+        </ng-container>
+
+        <!-- REVIEWS -->
+        <ng-container *ngIf="sec.id === 'reviews'">
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Eyebrow</label>
+              <div class="settings-input">
+                <i class="bi bi-chat-left-quote"></i>
+                <input class="form-control" [ngModel]="contentStr(sec, 'eyebrow')" (ngModelChange)="setContentStr(sec, 'eyebrow', $event)" name="rv_eye" placeholder="Recensioni" />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Titolo</label>
+              <div class="settings-input">
+                <i class="bi bi-type-h1"></i>
+                <input class="form-control" [ngModel]="contentStr(sec, 'title')" (ngModelChange)="setContentStr(sec, 'title', $event)" name="rv_title" placeholder="Cosa dicono di noi" />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Fonte</label>
+              <div class="settings-input settings-input--select">
+                <i class="bi bi-collection"></i>
+                <select class="form-select" [ngModel]="contentStr(sec, 'source')" (ngModelChange)="setContentStr(sec, 'source', $event)" name="rv_source">
+                  <option value="manual">Manuale</option>
+                  <option value="google">Google (Place ID)</option>
+                </select>
+              </div>
+              <div class="form-text" *ngIf="contentStr(sec, 'source') === 'google'">
+                Usa Place ID e Maps key da Impostazioni → Google API. Max 5 recensioni da Places.
+              </div>
+            </div>
+          </div>
+          <div class="ht-card" *ngFor="let item of contentList(sec, 'items'); let ri = index">
+            <div class="row g-2" *ngIf="asRecord(item) as r">
+              <div class="col-md-3">
+                <label class="form-label">Nome</label>
+                <div class="settings-input">
+                  <i class="bi bi-person"></i>
+                  <input class="form-control" [ngModel]="strField(r, 'name')" (ngModelChange)="setStrField(r, 'name', $event)" [name]="'rv_n_' + ri" placeholder="Mario R." />
+                </div>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">Stelle</label>
+                <div class="settings-input">
+                  <i class="bi bi-star"></i>
+                  <input
+                    type="number"
+                    min="1"
+                    max="5"
+                    class="form-control"
+                    [ngModel]="r['rating']"
+                    (ngModelChange)="r['rating'] = +$event"
+                    [name]="'rv_r_' + ri"
+                    placeholder="5"
+                  />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Testo</label>
+                <div class="settings-input">
+                  <i class="bi bi-chat-quote"></i>
+                  <input class="form-control" [ngModel]="strField(r, 'text')" (ngModelChange)="setStrField(r, 'text', $event)" [name]="'rv_t_' + ri" placeholder="Ottima pizza!" />
+                </div>
+              </div>
+              <div class="col-md-1 d-flex align-items-end">
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeReview(sec, ri)" aria-label="Rimuovi"><i class="bi bi-trash"></i></button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-outline-brand btn-sm" (click)="addReview(sec)"><i class="bi bi-plus-lg"></i> Aggiungi recensione</button>
+        </ng-container>
+      </div>
+
+      <!-- NEWSLETTER -->
+      <div *ngIf="activeTab === 'newsletter'">
+        <div class="settings-panel__head">
+          <h2 class="h5 mb-1">Fascia newsletter</h2>
+          <p class="text-muted small mb-0">Mostrata sopra il footer su tutte le pagine. Sync GetResponse/Mailchimp dalle Impostazioni.</p>
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" [(ngModel)]="newsletter.enabled" name="nl_en" id="nl_en" />
+          <label class="form-check-label" for="nl_en">Mostra newsletter</label>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Eyebrow</label>
+            <div class="settings-input">
+              <i class="bi bi-chat-left-quote"></i>
+              <input class="form-control" [(ngModel)]="newsletter.eyebrow" name="nl_eye" placeholder="Newsletter" />
+            </div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Titolo</label>
+            <div class="settings-input">
+              <i class="bi bi-type-h1"></i>
+              <input class="form-control" [(ngModel)]="newsletter.title" name="nl_title" placeholder="Iscriviti alle nostre novità" />
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Sottotitolo</label>
+            <div class="settings-input settings-input--textarea">
+              <i class="bi bi-text-paragraph"></i>
+              <textarea class="form-control" rows="2" [(ngModel)]="newsletter.subtitle" name="nl_sub" placeholder="Offerte e novità direttamente nella tua inbox"></textarea>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Placeholder email</label>
+            <div class="settings-input">
+              <i class="bi bi-envelope"></i>
+              <input class="form-control" [(ngModel)]="newsletter.placeholder" name="nl_ph" placeholder="La tua email" />
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Testo bottone</label>
+            <div class="settings-input">
+              <i class="bi bi-cursor"></i>
+              <input class="form-control" [(ngModel)]="newsletter.button_label" name="nl_btn" placeholder="Iscriviti" />
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Testo privacy</label>
+            <div class="settings-input">
+              <i class="bi bi-shield-check"></i>
+              <input class="form-control" [(ngModel)]="newsletter.privacy_text" name="nl_priv" placeholder="Accetto la privacy policy" />
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Messaggio successo</label>
+            <div class="settings-input">
+              <i class="bi bi-check2-circle"></i>
+              <input class="form-control" [(ngModel)]="newsletter.success_message" name="nl_ok" placeholder="Iscrizione completata!" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

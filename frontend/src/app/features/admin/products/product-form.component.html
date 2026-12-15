@@ -1,0 +1,259 @@
+<div class="admin-page-head">
+  <div>
+    <a routerLink="/admin/prodotti" class="admin-page-head__back"><i class="bi bi-arrow-left"></i> Torna ai prodotti</a>
+    <h1 class="admin-page-title h3 admin-page-head__title">
+      <i class="bi bi-basket"></i>
+      <span>{{ isEdit ? 'Modifica prodotto' : 'Nuovo prodotto' }}</span>
+    </h1>
+    <p class="admin-page-head__sub">Anagrafica, prezzo, foto e relazioni del prodotto.</p>
+  </div>
+</div>
+
+<app-loading-spinner *ngIf="loading"></app-loading-spinner>
+<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+<form class="admin-card p-3 p-md-4" [formGroup]="form" (ngSubmit)="submit()" *ngIf="!loading" novalidate>
+  <h2 class="admin-section-title"><i class="bi bi-card-text"></i> Informazioni base</h2>
+  <div class="row g-3">
+    <div class="col-md-8">
+      <label class="form-label" for="name">Nome</label>
+      <div class="admin-input">
+        <i class="bi bi-type"></i>
+        <input id="name" class="form-control" formControlName="name" placeholder="Es. Margherita" (blur)="onNameBlur()" />
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="slug">Slug</label>
+      <div class="admin-input">
+        <i class="bi bi-link-45deg"></i>
+        <input id="slug" class="form-control" formControlName="slug" placeholder="margherita" />
+      </div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="category_id">Categoria</label>
+      <div class="admin-input admin-input--select">
+        <i class="bi bi-tags"></i>
+        <select id="category_id" class="form-select" formControlName="category_id">
+          <option [ngValue]="0" disabled>Seleziona categoria…</option>
+          <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.name }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="base_price">Prezzo (€)</label>
+      <div class="admin-input">
+        <i class="bi bi-currency-euro"></i>
+        <input id="base_price" type="number" step="0.01" min="0" class="form-control" formControlName="base_price" placeholder="0.00" />
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="discount_percent">Sconto (%)</label>
+      <div class="admin-input">
+        <i class="bi bi-percent"></i>
+        <input
+          id="discount_percent"
+          type="number"
+          step="1"
+          min="0"
+          max="90"
+          class="form-control"
+          formControlName="discount_percent"
+          placeholder="0"
+        />
+      </div>
+      <div class="form-text">0 = nessun sconto. Max 90%.</div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="prep_minutes">Prep. (min)</label>
+      <div class="admin-input">
+        <i class="bi bi-stopwatch"></i>
+        <input id="prep_minutes" type="number" min="0" class="form-control" formControlName="prep_minutes" placeholder="20" />
+      </div>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="short_description">Descrizione breve</label>
+      <div class="admin-input">
+        <i class="bi bi-chat-left-quote"></i>
+        <input id="short_description" class="form-control" formControlName="short_description" placeholder="Ingredienti principali in una riga" />
+      </div>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="description">Descrizione</label>
+      <div class="admin-input admin-input--textarea">
+        <i class="bi bi-text-paragraph"></i>
+        <textarea id="description" rows="4" class="form-control" formControlName="description" placeholder="Descrizione completa del prodotto"></textarea>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="sort_order">Ordine</label>
+      <div class="admin-input">
+        <i class="bi bi-sort-numeric-down"></i>
+        <input id="sort_order" type="number" class="form-control" formControlName="sort_order" placeholder="0" />
+      </div>
+    </div>
+    <div class="col-md-9 d-flex flex-wrap align-items-end gap-4 pb-1">
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="is_available" formControlName="is_available" />
+        <label class="form-check-label" for="is_available">Disponibile</label>
+      </div>
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="is_featured" formControlName="is_featured" />
+        <label class="form-check-label" for="is_featured">In evidenza</label>
+      </div>
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="is_visible" formControlName="is_visible" />
+        <label class="form-check-label" for="is_visible">Visibile</label>
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-4" />
+
+  <section class="product-photos mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h2 class="h6 mb-0"><i class="bi bi-images me-1"></i> Foto prodotto</h2>
+        <p class="small text-muted mb-0">Carica una o più immagini. La principale compare in elenco e nel menu.</p>
+      </div>
+      <label class="btn btn-admin-secondary btn-sm mb-0" [class.disabled]="uploading || saving">
+        <i class="bi bi-upload me-1"></i> Aggiungi foto
+        <input type="file" accept="image/*" multiple hidden [disabled]="uploading || saving" (change)="onFilesSelected($event)" />
+      </label>
+    </div>
+
+    <div class="product-photos__grid" *ngIf="images.length || pendingImages.length; else noPhotos">
+      <div class="product-photo-card" *ngFor="let img of images" [class.is-primary]="img.is_primary">
+        <img [src]="imageUrl(img)" [alt]="img.alt || form.controls.name.value || 'Foto'" />
+        <span class="product-photo-card__badge" *ngIf="img.is_primary">Principale</span>
+        <div class="product-photo-card__actions">
+          <button type="button" class="btn btn-sm btn-light" *ngIf="!img.is_primary" (click)="setPrimary(img)" [disabled]="uploading" title="Imposta principale">
+            <i class="bi bi-star"></i>
+          </button>
+          <button type="button" class="btn btn-sm btn-light text-danger" (click)="removeImage(img)" [disabled]="uploading" title="Elimina">
+            <i class="bi bi-trash3"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="product-photo-card product-photo-card--pending" *ngFor="let pending of pendingImages; let i = index" [class.is-primary]="pending.isPrimary">
+        <img [src]="pending.previewUrl" [alt]="pending.file.name" />
+        <span class="product-photo-card__badge" *ngIf="pending.isPrimary">Principale</span>
+        <span class="product-photo-card__pending-label">In coda</span>
+        <div class="product-photo-card__actions">
+          <button type="button" class="btn btn-sm btn-light" *ngIf="!pending.isPrimary" (click)="markPendingPrimary(i)" title="Imposta principale">
+            <i class="bi bi-star"></i>
+          </button>
+          <button type="button" class="btn btn-sm btn-light text-danger" (click)="removePending(i)" title="Rimuovi">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    <ng-template #noPhotos>
+      <div class="product-photos__empty">
+        <i class="bi bi-image"></i>
+        <span>Nessuna foto. Aggiungine almeno una per il menu.</span>
+      </div>
+    </ng-template>
+  </section>
+
+  <hr class="my-4" />
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="relation-block">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 mb-0">Ingredienti</h2>
+          <span class="badge text-bg-secondary">{{ selectedIngredientIds.size }}</span>
+        </div>
+        <input
+          type="search"
+          class="form-control form-control-sm mb-2"
+          placeholder="Cerca ingredienti…"
+          [(ngModel)]="ingredientFilter"
+          [ngModelOptions]="{ standalone: true }"
+        />
+        <div class="relation-list">
+          <label class="relation-item" *ngFor="let item of filteredIngredients">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              [checked]="isSelected(selectedIngredientIds, item.id)"
+              (change)="toggleId(selectedIngredientIds, item.id, $any($event.target).checked)"
+            />
+            <span>{{ item.name }}</span>
+          </label>
+          <p class="small text-muted mb-0 p-2" *ngIf="!filteredIngredients.length">Nessun risultato.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="relation-block">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 mb-0">Allergeni</h2>
+          <span class="badge text-bg-secondary">{{ selectedAllergenIds.size }}</span>
+        </div>
+        <input
+          type="search"
+          class="form-control form-control-sm mb-2"
+          placeholder="Cerca allergeni…"
+          [(ngModel)]="allergenFilter"
+          [ngModelOptions]="{ standalone: true }"
+        />
+        <div class="relation-list">
+          <label class="relation-item" *ngFor="let item of filteredAllergens">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              [checked]="isSelected(selectedAllergenIds, item.id)"
+              (change)="toggleId(selectedAllergenIds, item.id, $any($event.target).checked)"
+            />
+            <span>{{ item.name }} <small class="text-muted" *ngIf="item.code">({{ item.code }})</small></span>
+          </label>
+          <p class="small text-muted mb-0 p-2" *ngIf="!filteredAllergens.length">Nessun risultato.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="relation-block">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 mb-0">Supplementi</h2>
+          <span class="badge text-bg-secondary">{{ selectedSupplementIds.size }}</span>
+        </div>
+        <input
+          type="search"
+          class="form-control form-control-sm mb-2"
+          placeholder="Cerca supplementi…"
+          [(ngModel)]="supplementFilter"
+          [ngModelOptions]="{ standalone: true }"
+        />
+        <div class="relation-list">
+          <label class="relation-item" *ngFor="let item of filteredSupplements">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              [checked]="isSelected(selectedSupplementIds, item.id)"
+              (change)="toggleId(selectedSupplementIds, item.id, $any($event.target).checked)"
+            />
+            <span class="flex-grow-1">{{ item.name }}</span>
+            <span class="text-muted small">+{{ item.price | number: '1.2-2' }} €</span>
+          </label>
+          <p class="small text-muted mb-0 p-2" *ngIf="!filteredSupplements.length">Nessun risultato.</p>
+        </div>
+        <p class="small text-muted mt-2 mb-0">
+          I supplementi selezionati compaiono nel carrello come gruppo «Supplementi».
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-form-actions">
+    <button type="submit" class="btn btn-admin-primary" [disabled]="saving || uploading">
+      <i class="bi" [ngClass]="saving ? 'bi-hourglass-split' : 'bi-check2-circle'"></i>
+      {{ saving ? 'Salvataggio…' : 'Salva prodotto' }}
+    </button>
+    <a routerLink="/admin/prodotti" class="btn btn-admin-secondary"><i class="bi bi-x-lg"></i>Annulla</a>
+  </div>
+</form>

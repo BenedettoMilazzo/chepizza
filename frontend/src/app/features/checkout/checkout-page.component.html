@@ -1,0 +1,367 @@
+<section class="page-banner">
+  <div class="container container-narrow">
+    <p class="page-banner__eyebrow">Quasi fatto</p>
+    <h1>Checkout</h1>
+    <ul class="page-banner__crumb">
+      <li><a routerLink="/">Home</a></li>
+      <li class="sep">/</li>
+      <li><a routerLink="/carrello">Carrello</a></li>
+      <li class="sep">/</li>
+      <li class="current">Checkout</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section-pad bg-cream">
+  <div class="container container-narrow">
+    <p class="text-muted mb-4">Completa l’ordine in pochi passaggi. I totali sono ricalcolati dal server.</p>
+
+    <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+
+    <div *ngIf="!loading && !cart?.items?.length" class="text-center">
+      <app-empty-state title="Niente da ordinare" message="Il carrello è vuoto." icon="bi-bag"></app-empty-state>
+      <a routerLink="/menu" class="btn btn-primary">Vai al menu</a>
+    </div>
+
+    <ng-container *ngIf="!loading && cart?.items?.length">
+      <div class="alert alert-success d-flex flex-wrap align-items-center justify-content-between gap-2" *ngIf="isAuthenticated">
+        <span>
+          <i class="bi bi-person-check me-1"></i>
+          Ciao <strong>{{ userDisplayName }}</strong>, stai ordinando come utente registrato.
+        </span>
+        <a routerLink="/account" class="small fw-semibold">Il mio account</a>
+      </div>
+      <div class="alert alert-light border d-flex flex-wrap align-items-center justify-content-between gap-2" *ngIf="!isAuthenticated">
+        <span>Hai un account? Accedi per compilare i dati automaticamente.</span>
+        <a
+          routerLink="/login"
+          [queryParams]="{ returnUrl: '/checkout' }"
+          class="btn btn-sm btn-outline-primary"
+        >Accedi</a>
+      </div>
+
+      <ol class="checkout-steps list-unstyled d-flex flex-wrap gap-2 mb-4">
+        <li
+          *ngFor="let label of stepLabels; let i = index"
+          class="step-pill"
+          [class.active]="step === i + 1"
+          [class.done]="step > i + 1"
+        >
+          <span class="num">{{ i + 1 }}</span> {{ label }}
+        </li>
+      </ol>
+
+      <div class="alert alert-danger" *ngIf="error" role="alert">{{ error }}</div>
+
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <!-- Step 1 -->
+          <div class="card p-4" *ngIf="step === 1">
+            <h2 class="h5 mb-3">Come vuoi ricevere l’ordine?</h2>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <button
+                  type="button"
+                  class="choice-card w-100 text-start"
+                  [class.selected]="draft.fulfillment_method === 'delivery'"
+                  (click)="selectMethod('delivery')"
+                >
+                  <i class="bi bi-bicycle fs-3 text-tomato"></i>
+                  <strong class="d-block mt-2">Consegna a domicilio</strong>
+                  <span class="small text-muted">Verificheremo CAP e costo di consegna.</span>
+                </button>
+              </div>
+              <div class="col-md-6">
+                <button
+                  type="button"
+                  class="choice-card w-100 text-start"
+                  [class.selected]="draft.fulfillment_method === 'pickup'"
+                  (click)="selectMethod('pickup')"
+                >
+                  <i class="bi bi-shop fs-3 text-olive"></i>
+                  <strong class="d-block mt-2">Ritiro in pizzeria</strong>
+                  <span class="small text-muted">Prenota e passa a ritirare.</span>
+                </button>
+              </div>
+            </div>
+            <div class="mt-4 d-flex justify-content-end">
+              <button type="button" class="btn btn-primary" (click)="nextFromMethod()">Continua</button>
+            </div>
+          </div>
+
+          <!-- Step 2 address -->
+          <div class="card p-4" *ngIf="step === 2">
+            <h2 class="h5 mb-3">Indirizzo di consegna</h2>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="addressSearch">Cerca indirizzo</label>
+                <div class="address-autocomplete">
+                  <div class="settings-input address-autocomplete__input">
+                    <i class="bi bi-geo-alt"></i>
+                    <input
+                      id="addressSearch"
+                      class="form-control"
+                      type="search"
+                      autocomplete="off"
+                      placeholder="Es. Via Padova 108, Catania"
+                      [ngModel]="addressQuery"
+                      (ngModelChange)="onAddressQueryInput($event)"
+                      (focus)="addressSuggestOpen = addressSuggestions.length > 0"
+                      name="address_search"
+                    />
+                    <span class="address-autocomplete__spinner" *ngIf="addressSuggestLoading || addressResolving">
+                      <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    </span>
+                  </div>
+                  <ul class="address-autocomplete__list" *ngIf="addressSuggestOpen && addressSuggestions.length">
+                    <li *ngFor="let s of addressSuggestions">
+                      <button type="button" class="address-autocomplete__item" (click)="selectAddressSuggestion(s)">
+                        <i class="bi bi-geo" aria-hidden="true"></i>
+                        <span>{{ s.label }}</span>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+                <div class="form-text">
+                  Autocomplete con
+                  <strong *ngIf="addressSuggestProvider === 'google'">Google Maps</strong>
+                  <strong *ngIf="addressSuggestProvider === 'osm'">OpenStreetMap</strong>
+                  <span *ngIf="!addressSuggestProvider">Google Maps (fallback OpenStreetMap)</span>.
+                  Puoi anche compilare i campi sotto a mano.
+                </div>
+                <div class="small text-danger mt-1" *ngIf="addressSuggestError">{{ addressSuggestError }}</div>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label" for="street">Via</label>
+                <input id="street" class="form-control" [(ngModel)]="draft.address.street" name="street" (ngModelChange)="onStreetManualInput()" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="num">N°</label>
+                <input id="num" class="form-control" [(ngModel)]="draft.address.street_number" name="street_number" (ngModelChange)="checkout.patch({ address: draft.address })" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="cap">CAP</label>
+                <input id="cap" class="form-control" [(ngModel)]="draft.address.postal_code" name="postal_code" (ngModelChange)="checkout.patch({ address: draft.address })" />
+              </div>
+              <div class="col-md-5">
+                <label class="form-label" for="city">Città</label>
+                <input id="city" class="form-control" [(ngModel)]="draft.address.city" name="city" (ngModelChange)="checkout.patch({ address: draft.address })" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="prov">Prov.</label>
+                <input id="prov" class="form-control" [(ngModel)]="draft.address.province" name="province" (ngModelChange)="checkout.patch({ address: draft.address })" />
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="addrNotes">Note indirizzo</label>
+                <input id="addrNotes" class="form-control" [(ngModel)]="draft.address.notes" name="addr_notes" (ngModelChange)="checkout.patch({ address: draft.address })" placeholder="Citofono, scala…" />
+              </div>
+            </div>
+            <div class="mt-4 d-flex justify-content-between">
+              <button type="button" class="btn btn-outline-secondary" (click)="back()">Indietro</button>
+              <button type="button" class="btn btn-primary" (click)="checkAddress()" [disabled]="addressResolving">Verifica zona</button>
+            </div>
+          </div>
+
+          <!-- Step 3 slot -->
+          <div class="card p-4" *ngIf="step === 3">
+            <h2 class="h5 mb-3">Quando lo vuoi?</h2>
+            <div class="alert alert-warning" *ngIf="slotsClosed" role="alert">
+              {{ slotsClosedReason || 'Il locale è chiuso in questa data. Scegli un altro giorno o riprova più tardi.' }}
+            </div>
+            <div class="d-flex flex-column gap-2" *ngIf="!slotsClosed && slots.length; else noSlots">
+              <button
+                type="button"
+                class="choice-card text-start"
+                *ngFor="let slot of slots"
+                [class.selected]="draft.scheduled_for === slot.starts_at"
+                (click)="selectSlot(slot)"
+              >
+                {{ slot.label || (slot.starts_at | date: 'HH:mm':'':'it') }}
+                <span class="small text-muted" *ngIf="slot.capacity_left != null"> · posti {{ slot.capacity_left }}</span>
+              </button>
+            </div>
+            <ng-template #noSlots>
+              <ng-container *ngIf="!slotsClosed">
+                <p class="text-muted">Nessuno slot disponibile al momento. L’orario sarà confermato dalla pizzeria.</p>
+                <label class="form-label" for="sched">Preferenza orario (opzionale)</label>
+                <input
+                  id="sched"
+                  type="datetime-local"
+                  class="form-control"
+                  [ngModel]="draft.scheduled_for"
+                  (ngModelChange)="checkout.patch({ scheduled_for: $event })"
+                  name="scheduled_for"
+                />
+              </ng-container>
+            </ng-template>
+            <div class="mt-4 d-flex justify-content-between">
+              <button type="button" class="btn btn-outline-secondary" (click)="back()">Indietro</button>
+              <button type="button" class="btn btn-primary" (click)="nextFromSlot()" [disabled]="slotsClosed">Continua</button>
+            </div>
+          </div>
+
+          <!-- Step 4 contacts -->
+          <div class="card p-4" *ngIf="step === 4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+              <h2 class="h5 mb-0">I tuoi dati</h2>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                *ngIf="isAuthenticated && contactsLocked"
+                (click)="unlockContacts()"
+              >
+                Modifica dati
+              </button>
+            </div>
+            <p class="small text-muted" *ngIf="isAuthenticated && contactsLocked">
+              Dati presi dal tuo profilo. Puoi modificarli per questo ordine.
+            </p>
+            <p class="small text-muted" *ngIf="!isAuthenticated">
+              Ordini come ospite.
+              <a routerLink="/login" [queryParams]="{ returnUrl: '/checkout' }">Accedi</a>
+              oppure
+              <a routerLink="/registrazione" [queryParams]="{ returnUrl: '/checkout' }">registrati</a>
+              per salvare i dati.
+            </p>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="name">Nome e cognome</label>
+                <input
+                  id="name"
+                  class="form-control"
+                  [ngModel]="draft.guest_name"
+                  (ngModelChange)="checkout.patch({ guest_name: $event })"
+                  name="guest_name"
+                  [readonly]="contactsLocked"
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="phone">Telefono</label>
+                <input
+                  id="phone"
+                  class="form-control"
+                  [ngModel]="draft.guest_phone"
+                  (ngModelChange)="checkout.patch({ guest_phone: $event })"
+                  name="guest_phone"
+                  [readonly]="contactsLocked"
+                />
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="email">Email</label>
+                <input
+                  id="email"
+                  type="email"
+                  class="form-control"
+                  [ngModel]="draft.guest_email"
+                  (ngModelChange)="checkout.patch({ guest_email: $event })"
+                  name="guest_email"
+                  [readonly]="contactsLocked"
+                />
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="notes">Note ordine</label>
+                <textarea id="notes" class="form-control" rows="2" [ngModel]="draft.customer_notes" (ngModelChange)="checkout.patch({ customer_notes: $event })" name="customer_notes"></textarea>
+              </div>
+            </div>
+            <div class="mt-4 d-flex justify-content-between">
+              <button type="button" class="btn btn-outline-secondary" (click)="back()">Indietro</button>
+              <button type="button" class="btn btn-primary" (click)="nextFromContacts()">Continua</button>
+            </div>
+          </div>
+
+          <!-- Step 5 payment -->
+          <div class="card p-4" *ngIf="step === 5">
+            <h2 class="h5 mb-3">Pagamento</h2>
+            <div class="d-flex flex-column gap-2">
+              <button
+                type="button"
+                class="choice-card text-start"
+                *ngFor="let m of availablePayments()"
+                [class.selected]="draft.payment_method === m"
+                (click)="selectPayment(m)"
+              >
+                {{ paymentLabel(m) }}
+                <span class="small text-muted d-block" *ngIf="m === 'stripe'">Verrai reindirizzato a Stripe per completare il pagamento in sicurezza.</span>
+              </button>
+            </div>
+            <div class="mt-4 d-flex justify-content-between">
+              <button type="button" class="btn btn-outline-secondary" (click)="back()">Indietro</button>
+              <button type="button" class="btn btn-primary" (click)="nextFromPayment()">Continua</button>
+            </div>
+          </div>
+
+          <!-- Step 6 summary -->
+          <div class="card p-4" *ngIf="step === 6">
+            <h2 class="h5 mb-3">Conferma ordine</h2>
+            <ul class="list-unstyled mb-3 checkout-summary-items">
+              <li *ngFor="let item of cart!.items" class="d-flex align-items-center justify-content-between gap-2 border-bottom py-2">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                  <img
+                    *ngIf="cartItemImage(item) as src"
+                    class="checkout-item-thumb"
+                    [src]="src"
+                    [alt]="item.product?.name || 'Prodotto'"
+                    width="48"
+                    height="48"
+                  />
+                  <span class="text-truncate">{{ item.quantity }}× {{ item.product?.name }}</span>
+                </div>
+                <span class="flex-shrink-0">{{ +item.line_total | currency: 'EUR':'symbol':'1.2-2':'it' }}</span>
+              </li>
+            </ul>
+            <p class="mb-1"><strong>Cliente:</strong> {{ draft.guest_name }} · {{ draft.guest_email }}</p>
+            <p class="mb-1" *ngIf="isAuthenticated"><strong>Account:</strong> registrato</p>
+            <p class="mb-1" *ngIf="!isAuthenticated"><strong>Account:</strong> ospite</p>
+            <p class="mb-1"><strong>Modalità:</strong> {{ isDelivery ? 'Consegna' : 'Ritiro' }}</p>
+            <p class="mb-1" *ngIf="isDelivery">
+              <strong>Indirizzo:</strong>
+              {{ draft.address.street }} {{ draft.address.street_number }},
+              {{ draft.address.postal_code }} {{ draft.address.city }}
+            </p>
+            <p class="mb-1"><strong>Pagamento:</strong> {{ draft.payment_method ? paymentLabel(draft.payment_method) : '—' }}</p>
+            <p class="mb-3" *ngIf="draft.scheduled_for"><strong>Slot:</strong> {{ draft.scheduled_for | date: 'shortTime':'':'it' }}</p>
+
+            <div class="form-check mb-3">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                id="terms"
+                [ngModel]="draft.accept_terms"
+                (ngModelChange)="checkout.patch({ accept_terms: $event })"
+                name="accept_terms"
+              />
+              <label class="form-check-label" for="terms">
+                Accetto i <a routerLink="/termini-e-condizioni" target="_blank">termini e condizioni</a>
+                e la <a routerLink="/privacy" target="_blank">privacy policy</a>.
+              </label>
+            </div>
+
+            <div class="mt-2 d-flex justify-content-between">
+              <button type="button" class="btn btn-outline-secondary" (click)="back()" [disabled]="submitting">Indietro</button>
+              <button type="button" class="btn btn-primary btn-lg" (click)="submit()" [disabled]="submitting">
+                <span *ngIf="submitting" class="spinner-border spinner-border-sm me-2"></span>
+                Invia ordine
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card summary-card sticky-lg-top p-3">
+            <h2 class="h6">Totale stimato</h2>
+            <div class="d-flex justify-content-between"><span>Subtotale carrello</span><span>{{ cartTotal | currency: 'EUR':'symbol':'1.2-2':'it' }}</span></div>
+            <div class="d-flex justify-content-between" *ngIf="isDelivery">
+              <span>Consegna</span><span>{{ draft.zoneFee | currency: 'EUR':'symbol':'1.2-2':'it' }}</span>
+            </div>
+            <hr />
+            <div class="d-flex justify-content-between fw-bold">
+              <span>Totale</span>
+              <span class="text-tomato">{{ estimatedTotal | currency: 'EUR':'symbol':'1.2-2':'it' }}</span>
+            </div>
+            <p class="small text-muted mt-2 mb-0">Il totale definitivo è calcolato dal server all’invio.</p>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</section>

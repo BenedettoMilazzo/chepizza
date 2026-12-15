@@ -1,0 +1,161 @@
+<div class="admin-page-head">
+  <div>
+    <a routerLink="/admin/utenti" class="admin-page-head__back"><i class="bi bi-arrow-left"></i> Torna alla lista</a>
+    <h1 class="admin-page-title h3 admin-page-head__title">
+      <i class="bi bi-person-gear"></i>
+      <span>{{ isNew ? 'Nuovo utente' : 'Modifica utente' }}</span>
+    </h1>
+    <p class="admin-page-head__sub">Anagrafica, fatturazione, ruolo e credenziali di accesso.</p>
+  </div>
+  <a
+    *ngIf="!isNew && id && isStoreUser"
+    class="btn btn-sm btn-admin-secondary"
+    [routerLink]="['/admin/clienti', id]"
+  >
+    <i class="bi bi-person-vcard"></i>Vedi come cliente
+  </a>
+</div>
+
+<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+<div class="text-muted" *ngIf="loading">Caricamento…</div>
+
+<form class="admin-card p-3 p-md-4" [formGroup]="form" (ngSubmit)="submit()" *ngIf="!loading">
+  <h2 class="admin-section-title"><i class="bi bi-person"></i> Anagrafica</h2>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Nome</label>
+      <div class="admin-input">
+        <i class="bi bi-person"></i>
+        <input class="form-control" formControlName="first_name" placeholder="Mario" />
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Cognome</label>
+      <div class="admin-input">
+        <i class="bi bi-person"></i>
+        <input class="form-control" formControlName="last_name" placeholder="Rossi" />
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Nome visualizzato</label>
+      <div class="admin-input">
+        <i class="bi bi-badge-hd"></i>
+        <input class="form-control" formControlName="name" placeholder="Auto da nome+cognome se vuoto" />
+      </div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Email</label>
+      <div class="admin-input">
+        <i class="bi bi-envelope"></i>
+        <input type="email" class="form-control" formControlName="email" placeholder="nome@email.it" />
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Telefono</label>
+      <div class="admin-input">
+        <i class="bi bi-telephone"></i>
+        <input class="form-control" formControlName="phone" placeholder="+39 …" />
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Cellulare</label>
+      <div class="admin-input">
+        <i class="bi bi-phone"></i>
+        <input class="form-control" formControlName="phone_mobile" placeholder="3xx …" />
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Codice fiscale</label>
+      <div class="admin-input">
+        <i class="bi bi-card-text"></i>
+        <input class="form-control" formControlName="codice_fiscale" maxlength="16" placeholder="RSSMRA80A01C351X" />
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Data di nascita</label>
+      <div class="admin-input">
+        <i class="bi bi-calendar3"></i>
+        <input type="date" class="form-control" formControlName="date_of_birth" />
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Ruolo</label>
+      <div class="admin-input admin-input--select">
+        <i class="bi bi-shield"></i>
+        <select class="form-select" formControlName="role">
+          <option *ngFor="let r of roles" [value]="r.value">{{ r.label }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="admin-section-title mt-4"><i class="bi bi-receipt"></i> Fatturazione</h2>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Ragione sociale</label>
+      <div class="admin-input">
+        <i class="bi bi-building"></i>
+        <input class="form-control" formControlName="company_name" placeholder="Azienda Srl" />
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Partita IVA</label>
+      <div class="admin-input">
+        <i class="bi bi-upc"></i>
+        <input class="form-control" formControlName="vat_number" placeholder="IT12345678901" />
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Codice SDI</label>
+      <div class="admin-input">
+        <i class="bi bi-hdd-network"></i>
+        <input class="form-control" formControlName="sdi_code" maxlength="7" placeholder="XXXXXXX" />
+      </div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">PEC</label>
+      <div class="admin-input">
+        <i class="bi bi-envelope-check"></i>
+        <input type="email" class="form-control" formControlName="pec" placeholder="pec@azienda.it" />
+      </div>
+    </div>
+    <div class="col-md-6 d-flex align-items-end">
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" formControlName="marketing_opt_in" id="userMkt" />
+        <label class="form-check-label" for="userMkt">Marketing opt-in</label>
+      </div>
+    </div>
+    <div class="col-12">
+      <label class="form-label">Note</label>
+      <div class="admin-input admin-input--textarea">
+        <i class="bi bi-journal-text"></i>
+        <textarea class="form-control" rows="3" formControlName="notes" placeholder="Note interne sull’utente"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="admin-section-title mt-4"><i class="bi bi-key"></i> Accesso</h2>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Password {{ isNew ? '' : '(lascia vuoto per non cambiare)' }}</label>
+      <div class="admin-input">
+        <i class="bi bi-lock"></i>
+        <input type="password" class="form-control" formControlName="password" autocomplete="new-password" placeholder="••••••••" />
+      </div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Conferma password</label>
+      <div class="admin-input">
+        <i class="bi bi-lock-fill"></i>
+        <input type="password" class="form-control" formControlName="password_confirmation" autocomplete="new-password" placeholder="Ripeti la password" />
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-form-actions">
+    <button type="submit" class="btn btn-admin-primary" [disabled]="saving">
+      <i class="bi bi-check2-circle"></i>{{ saving ? 'Salvataggio…' : 'Salva' }}
+    </button>
+    <a routerLink="/admin/utenti" class="btn btn-admin-secondary"><i class="bi bi-x-lg"></i>Annulla</a>
+  </div>
+</form>

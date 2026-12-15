@@ -1,0 +1,60 @@
+<section class="page-banner">
+  <div class="container container-narrow">
+    <p class="page-banner__eyebrow">Area clienti</p>
+    <h1>Registrati</h1>
+    <ul class="page-banner__crumb">
+      <li><a routerLink="/">Home</a></li>
+      <li class="sep">/</li>
+      <li class="current">Registrati</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section-pad bg-cream">
+  <div class="container container-narrow">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="fk-auth-card">
+          <h2 class="h3 mb-3 text-uppercase">Crea un account</h2>
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="name">Nome</label>
+              <input id="name" type="text" class="form-control" formControlName="name" autocomplete="name" [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid" />
+              <div class="invalid-feedback d-block" *ngIf="form.controls.name.touched && form.controls.name.hasError('required')">Il nome è obbligatorio.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="email">Email</label>
+              <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email" [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid" />
+              <div class="invalid-feedback d-block" *ngIf="form.controls.email.touched && form.controls.email.hasError('required')">L’email è obbligatoria.</div>
+              <div class="invalid-feedback d-block" *ngIf="form.controls.email.touched && form.controls.email.hasError('email')">Inserisci un’email valida.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="phone">Telefono</label>
+              <input id="phone" type="tel" class="form-control" formControlName="phone" autocomplete="tel" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="password">Password</label>
+              <input id="password" type="password" class="form-control" formControlName="password" autocomplete="new-password" [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid" />
+              <div class="invalid-feedback d-block" *ngIf="form.controls.password.touched && form.controls.password.hasError('required')">La password è obbligatoria.</div>
+              <div class="invalid-feedback d-block" *ngIf="form.controls.password.touched && form.controls.password.hasError('minlength')">Minimo 8 caratteri.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="password_confirmation">Conferma password</label>
+              <input id="password_confirmation" type="password" class="form-control" formControlName="password_confirmation" autocomplete="new-password" [class.is-invalid]="form.controls.password_confirmation.touched && form.controls.password_confirmation.invalid" />
+              <div class="invalid-feedback d-block" *ngIf="form.controls.password_confirmation.touched && form.controls.password_confirmation.hasError('required')">Conferma la password.</div>
+            </div>
+            <div class="alert alert-danger py-2" *ngIf="error" role="alert">{{ error }}</div>
+            <button type="submit" class="theme-btn w-100" [disabled]="submitting">
+              <span *ngIf="submitting" class="spinner-border spinner-border-sm me-2"></span>
+              Registrati
+            </button>
+          </form>
+          <div class="auth-divider my-3" *ngIf="googleEnabled === true"><span>oppure</span></div>
+          <div #googleBtn class="google-btn-host" *ngIf="googleEnabled === true"></div>
+          <p class="small text-muted mt-2 mb-0" *ngIf="recaptchaEnabled">Protetto da reCAPTCHA v3.</p>
+          <p class="mt-3 small mb-0">Hai già un account? <a routerLink="/login" class="fw-bold text-brand">Accedi</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

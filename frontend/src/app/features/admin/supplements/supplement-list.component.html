@@ -1,0 +1,39 @@
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="admin-page-title h3 mb-0">Supplementi</h1>
+    <p class="text-muted small mb-0">Extra e aggiunte al menù</p>
+  </div>
+  <a routerLink="/admin/supplementi/nuovo" class="btn btn-admin-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>Nuovo supplemento
+  </a>
+</div>
+
+<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+<app-admin-datatable
+  [columns]="columns"
+  [rows]="supplements"
+  [loading]="loading"
+  title="Supplementi"
+  filename="supplementi-che-pizza"
+  emptyMessage="Nessun supplemento."
+  [showImport]="false"
+  (deleteSelected)="onBulkDelete($event)"
+></app-admin-datatable>
+
+<ng-template #activeTpl let-s>
+  <span class="badge" [ngClass]="s.is_active ? 'bg-success' : 'bg-secondary'">
+    {{ s.is_active ? 'Sì' : 'No' }}
+  </span>
+</ng-template>
+
+<ng-template #actionsTpl let-s>
+  <div class="admin-action-btns">
+    <a class="admin-action-btn" [routerLink]="['/admin/supplementi', s.id]" title="Modifica" aria-label="Modifica">
+      <i class="bi bi-pencil"></i>
+    </a>
+    <button type="button" class="admin-action-btn admin-action-btn--danger" (click)="remove(s)" title="Elimina" aria-label="Elimina">
+      <i class="bi bi-trash3"></i>
+    </button>
+  </div>
+</ng-template>

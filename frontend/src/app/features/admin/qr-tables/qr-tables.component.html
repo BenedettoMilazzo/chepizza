@@ -1,0 +1,228 @@
+<div class="admin-page-head d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h1 class="admin-page-title h3 mb-1">QR &amp; Tavoli</h1>
+    <p class="text-muted mb-0">
+      QR del menu pubblico e QR per ogni tavolo. Carica la cartina, clicca per fissare i tavoli e imposta i coperti.
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-outline-secondary" (click)="downloadMenu()" [disabled]="loading">
+      <i class="bi bi-download me-1"></i> QR menu
+    </button>
+    <button type="button" class="btn theme-btn" (click)="downloadZip()" [disabled]="loading || !tables.length">
+      <i class="bi bi-file-zip me-1"></i> ZIP tavoli
+    </button>
+  </div>
+</div>
+
+<div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+<div *ngIf="loading" class="text-muted py-5 text-center">Caricamento…</div>
+
+<ng-container *ngIf="!loading">
+  <div class="row g-4 mb-4">
+    <div class="col-lg-4">
+      <section class="settings-block h-100">
+        <div class="settings-block__head">
+          <h2 class="h6 mb-0"><i class="bi bi-qr-code me-2"></i>QR menu</h2>
+        </div>
+        <p class="small text-muted">Scansionando si apre: <code>{{ menuUrl }}</code></p>
+        <div class="qr-preview mb-3" *ngIf="menuQrUrl">
+          <img [src]="menuQrUrl" alt="QR menu Che Pizza" />
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="downloadMenu()">
+          <i class="bi bi-download me-1"></i> Scarica PNG
+        </button>
+      </section>
+    </div>
+
+    <div class="col-lg-8">
+      <section class="settings-block h-100">
+        <div class="settings-block__head">
+          <h2 class="h6 mb-0"><i class="bi bi-map me-2"></i>Cartina del locale</h2>
+        </div>
+        <p class="small text-muted mb-3">
+          Carica la planimetria, poi clicca sulla cartina per fissare un tavolo. Trascina i marker per spostarli e imposta i coperti nel pannello.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+          <label class="btn btn-sm btn-outline-secondary mb-0">
+            <i class="bi bi-upload me-1"></i>
+            {{ uploading ? 'Caricamento…' : (floorPlanUrl ? 'Sostituisci cartina' : 'Carica cartina') }}
+            <input type="file" accept="image/*" class="d-none" (change)="onFloorSelected($event)" [disabled]="uploading" />
+          </label>
+          <button
+            type="button"
+            class="btn btn-sm btn-link text-danger"
+            *ngIf="floorPlanUrl"
+            (click)="removeFloor()"
+          >
+            Rimuovi
+          </button>
+          <div class="ms-auto d-flex align-items-center gap-2" *ngIf="floorPlanUrl">
+            <label class="form-label mb-0 small text-muted" for="defaultSeats">Coperti nuovi</label>
+            <input
+              id="defaultSeats"
+              type="number"
+              class="form-control form-control-sm"
+              style="width: 4.5rem"
+              min="1"
+              max="20"
+              [(ngModel)]="defaultSeats"
+            />
+          </div>
+        </div>
+
+        <div *ngIf="!floorPlanUrl" class="floor-empty text-muted text-center py-5">
+          <i class="bi bi-image fs-3 d-block mb-2"></i>
+          Nessuna cartina. Carica la planimetria per posizionare i tavoli.
+        </div>
+
+        <div class="floor-editor" *ngIf="floorPlanUrl" [class.floor-editor--with-panel]="!!selected">
+          <div
+            #floorMap
+            class="floor-map"
+            [class.floor-map--placing]="placing"
+            (click)="onMapClick($event)"
+          >
+            <img [src]="floorPlanUrl" alt="Cartina locale" draggable="false" />
+            <button
+              type="button"
+              class="floor-marker"
+              *ngFor="let t of placedTables"
+              [class.floor-marker--active]="selectedId === t.id"
+              [ngStyle]="markerStyle(t)"
+              (pointerdown)="onMarkerPointerDown($event, t)"
+              [attr.aria-label]="'Tavolo ' + t.number + ', ' + t.seats + ' coperti'"
+              [title]="'Tavolo ' + t.number + ' · ' + t.seats + ' coperti'"
+            >
+              <span class="floor-marker__num">{{ t.number }}</span>
+              <span class="floor-marker__seats"><i class="bi bi-people-fill"></i> {{ t.seats }}</span>
+            </button>
+          </div>
+
+          <aside class="floor-panel" *ngIf="selected as sel">
+            <div class="floor-panel__head">
+              <strong>Tavolo {{ sel.number }}</strong>
+              <button type="button" class="btn btn-sm btn-link text-muted p-0" (click)="clearSelection()" aria-label="Chiudi">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <div class="mb-2">
+              <label class="form-label mb-1" for="editLabel">Etichetta</label>
+              <input id="editLabel" type="text" class="form-control form-control-sm" [(ngModel)]="editLabel" maxlength="80" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label mb-1" for="editSeats">Coperti</label>
+              <input
+                id="editSeats"
+                type="number"
+                class="form-control form-control-sm"
+                min="1"
+                max="20"
+                [(ngModel)]="editSeats"
+              />
+            </div>
+            <div class="d-grid gap-2">
+              <button type="button" class="btn btn-sm theme-btn" (click)="savePanel()" [disabled]="panelSaving">
+                <span *ngIf="panelSaving" class="spinner-border spinner-border-sm me-1"></span>
+                Salva
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger" (click)="downloadTable(sel.number)">
+                <i class="bi bi-download me-1"></i> QR PNG
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary text-danger" (click)="removeSelected()" [disabled]="panelSaving">
+                <i class="bi bi-trash me-1"></i> Rimuovi tavolo
+              </button>
+            </div>
+            <p class="small text-muted mt-3 mb-0 text-truncate" [title]="sel.menu_url">{{ sel.menu_url }}</p>
+          </aside>
+
+          <div class="floor-hint small text-muted" *ngIf="!selected">
+            <i class="bi bi-cursor me-1"></i>
+            Clicca sulla cartina per aggiungere un tavolo · trascina i marker per spostarli
+            <span *ngIf="placing"> · posizionamento…</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="settings-block mb-4">
+    <div class="settings-block__head">
+      <h2 class="h6 mb-0"><i class="bi bi-sliders me-2"></i>Generazione rapida (opzionale)</h2>
+    </div>
+    <p class="small text-muted mb-3">
+      Alternativa senza cartina: genera N QR in sequenza. Con la cartina è preferibile fissare i tavoli cliccando sulla mappa.
+    </p>
+    <div class="row g-2 align-items-end">
+      <div class="col-auto">
+        <label class="form-label mb-1">Numero tavoli</label>
+        <input
+          type="number"
+          class="form-control"
+          style="width: 7rem"
+          min="0"
+          max="80"
+          [(ngModel)]="tablesInput"
+        />
+      </div>
+      <div class="col-auto">
+        <button type="button" class="btn theme-btn" (click)="syncTables()" [disabled]="saving">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+          Genera / aggiorna QR
+        </button>
+      </div>
+      <div class="col-12">
+        <div class="form-text">Attivi: {{ tablesCount }}. Ogni QR punta a <code>/menu?tavolo=N</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="settings-block">
+    <div class="settings-block__head d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <h2 class="h6 mb-0"><i class="bi bi-grid-3x3-gap me-2"></i>Tavoli e QR</h2>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="downloadZip()" [disabled]="!tables.length">
+        <i class="bi bi-file-zip me-1"></i> Scarica tutti (ZIP)
+      </button>
+    </div>
+
+    <div *ngIf="!tables.length" class="text-muted py-4 text-center">
+      Nessun tavolo attivo. Carica la cartina e clicca per fissare i tavoli, oppure usa la generazione rapida.
+    </div>
+
+    <div class="alert alert-light border small mb-3" *ngIf="unplacedTables.length && floorPlanUrl">
+      {{ unplacedTables.length }} tavolo/i senza posizione sulla cartina.
+      Seleziona un tavolo dall’elenco e clicca sulla cartina per fissarlo.
+    </div>
+
+    <div
+      class="alert alert-warning border small mb-3"
+      *ngIf="selected && floorPlanUrl && (selected.pos_x == null || selected.pos_y == null)"
+    >
+      Tavolo {{ selected.number }} selezionato: clicca sulla cartina per assegnargli la posizione.
+    </div>
+
+    <div class="row g-3" *ngIf="tables.length">
+      <div class="col-6 col-md-4 col-lg-3" *ngFor="let t of tables">
+        <div
+          class="table-qr-card"
+          [class.table-qr-card--active]="selectedId === t.id"
+          (click)="selectTable(t)"
+          role="button"
+          tabindex="0"
+          (keydown.enter)="selectTable(t)"
+        >
+          <div class="table-qr-card__num">
+            Tavolo {{ t.number }}
+            <span class="table-qr-card__seats" *ngIf="t.seats"><i class="bi bi-people-fill"></i> {{ t.seats }}</span>
+          </div>
+          <img *ngIf="t.qr_url" class="table-qr-card__img" [src]="media(t.qr_url)" [alt]="'QR tavolo ' + t.number" />
+          <div class="small text-muted text-truncate mb-2" [title]="t.menu_url">{{ t.menu_url }}</div>
+          <button type="button" class="btn btn-sm btn-outline-danger w-100" (click)="downloadTable(t.number); $event.stopPropagation()">
+            <i class="bi bi-download me-1"></i> PNG
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</ng-container>

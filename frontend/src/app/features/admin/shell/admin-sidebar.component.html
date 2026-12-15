@@ -1,0 +1,102 @@
+<aside class="admin-sidebar" [class.admin-sidebar--collapsed]="collapsed">
+  <div class="admin-sidebar__brand">
+    <a routerLink="/admin/dashboard" class="admin-sidebar__brand-link" (click)="onNav()" [attr.title]="collapsed ? 'Che Pizza Admin' : null">
+      <img
+        *ngIf="logoUrl"
+        class="admin-sidebar__logo"
+        [src]="logoUrl"
+        alt="Che Pizza"
+        [class.admin-sidebar__logo--collapsed]="collapsed"
+        [attr.width]="logoHeight"
+        [attr.height]="logoHeight"
+        [ngStyle]="logoStyles"
+      />
+      <ng-container *ngIf="!logoUrl">
+        <span class="brand-mark">{{ collapsed ? 'CP' : 'Che Pizza' }}</span>
+        <span class="brand-sub" *ngIf="!collapsed">Admin</span>
+      </ng-container>
+      <span class="brand-sub" *ngIf="logoUrl && !collapsed">Admin</span>
+    </a>
+    <button
+      type="button"
+      class="admin-sidebar__collapse-btn d-none d-lg-inline-flex"
+      (click)="toggleCollapse.emit()"
+      [attr.aria-label]="collapsed ? 'Espandi menu' : 'Comprimi menu'"
+      [attr.title]="collapsed ? 'Espandi menu' : 'Comprimi menu'"
+    >
+      <i class="bi" [ngClass]="collapsed ? 'bi-chevron-right' : 'bi-chevron-left'"></i>
+    </button>
+  </div>
+
+  <nav class="admin-sidebar__nav">
+    <ng-container *ngFor="let item of items">
+      <ng-container *ngIf="!item.children?.length">
+        <a
+          class="admin-sidebar__link"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/admin/dashboard' }"
+          (click)="onNav()"
+          [attr.title]="collapsed ? item.label : null"
+          [attr.aria-label]="item.label"
+        >
+          <i class="bi" [ngClass]="item.icon" aria-hidden="true"></i>
+          <span class="admin-sidebar__label">{{ item.label }}</span>
+        </a>
+      </ng-container>
+
+      <div class="admin-sidebar__group" *ngIf="item.children?.length" [class.admin-sidebar__group--open]="isGroupOpen(item)">
+        <button
+          type="button"
+          class="admin-sidebar__link admin-sidebar__link--group"
+          [class.active]="isChildActive(item)"
+          (click)="toggleGroup(item.id, $event)"
+          [attr.title]="collapsed ? item.label : null"
+          [attr.aria-expanded]="isGroupOpen(item)"
+        >
+          <i class="bi" [ngClass]="item.icon" aria-hidden="true"></i>
+          <span class="admin-sidebar__label">{{ item.label }}</span>
+          <i
+            class="bi admin-sidebar__chevron"
+            [ngClass]="isGroupOpen(item) ? 'bi-chevron-down' : 'bi-chevron-right'"
+            aria-hidden="true"
+          ></i>
+        </button>
+        <div class="admin-sidebar__children" *ngIf="!collapsed && isGroupOpen(item)">
+          <a
+            *ngFor="let child of item.children"
+            class="admin-sidebar__link admin-sidebar__link--child"
+            [routerLink]="child.path"
+            routerLinkActive="active"
+            (click)="onNav()"
+          >
+            <i class="bi" [ngClass]="child.icon" aria-hidden="true"></i>
+            <span class="admin-sidebar__label">{{ child.label }}</span>
+          </a>
+          <a
+            class="admin-sidebar__link admin-sidebar__link--child"
+            routerLink="/admin/pagine"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="onNav()"
+          >
+            <i class="bi bi-list-ul" aria-hidden="true"></i>
+            <span class="admin-sidebar__label">Tutte le pagine</span>
+          </a>
+        </div>
+      </div>
+    </ng-container>
+  </nav>
+
+  <div class="admin-sidebar__footer">
+    <a
+      routerLink="/"
+      class="admin-sidebar__link admin-sidebar__link--muted"
+      (click)="onNav()"
+      [attr.title]="collapsed ? 'Vai al sito' : null"
+    >
+      <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+      <span class="admin-sidebar__label">Vai al sito</span>
+    </a>
+  </div>
+</aside>

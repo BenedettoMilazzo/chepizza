@@ -1,0 +1,318 @@
+<!-- —— Kitchen (pizzaiolo) —— -->
+<ng-container *ngIf="view === 'kitchen'">
+  <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+    <div>
+      <h1 class="admin-page-title h3 mb-0">Cucina</h1>
+      <p class="text-muted small mb-0">Coda comande · aggiornamento automatico</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a routerLink="/admin/ordini" class="btn btn-sm btn-outline-secondary">Tutti gli ordini</a>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise me-1"></i>Aggiorna
+      </button>
+    </div>
+  </div>
+
+  <app-loading-spinner *ngIf="loading && !stats"></app-loading-spinner>
+  <div class="alert alert-danger" *ngIf="error && !loading">{{ error }}</div>
+
+  <ng-container *ngIf="stats">
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3" *ngFor="let card of kitchenKpis">
+        <div class="admin-card admin-stat p-3 h-100">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="text-muted small">{{ card.label }}</div>
+              <div class="fs-4 fw-semibold lh-1 mt-1">{{ card.value }}</div>
+            </div>
+            <span class="admin-stat__icon"><i class="bi" [ngClass]="card.icon"></i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-card p-3 mb-4">
+      <h2 class="h6 mb-3">Coda comande</h2>
+      <div class="dash-queue" *ngIf="queue.length; else emptyKitchen">
+        <article class="dash-queue__card" *ngFor="let o of queue">
+          <div class="dash-queue__head">
+            <div>
+              <a [routerLink]="['/admin/ordini', o.id]" class="fw-semibold text-decoration-none">{{ o.number }}</a>
+              <span class="badge ms-2" [ngClass]="statusBadgeClass(o.status)">{{ statusLabel(o.status) }}</span>
+            </div>
+            <div class="text-muted small">
+              {{ fulfillmentLabel(o.fulfillment_method) }}
+              <ng-container *ngIf="o.table_number"> · Tavolo {{ o.table_number }}</ng-container>
+            </div>
+          </div>
+          <div class="small mb-1"><strong>{{ o.guest_name || 'Cliente' }}</strong></div>
+          <div class="dash-queue__items small text-muted mb-2">{{ itemsSummary(o) }}</div>
+          <p class="small text-warning mb-2" *ngIf="o.customer_notes"><i class="bi bi-chat-left-text me-1"></i>{{ o.customer_notes }}</p>
+          <div class="d-flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn btn-sm theme-btn"
+              *ngFor="let st of o.allowed_next_statuses"
+              [disabled]="updatingId === o.id"
+              (click)="setStatus(o, st)"
+            >
+              <span *ngIf="updatingId === o.id" class="spinner-border spinner-border-sm me-1"></span>
+              {{ statusLabel(st) }}
+            </button>
+            <span class="text-muted small align-self-center" *ngIf="!o.allowed_next_statuses?.length">Nessuna azione</span>
+          </div>
+        </article>
+      </div>
+      <ng-template #emptyKitchen>
+        <p class="text-muted small mb-0">Nessuna comanda in coda.</p>
+      </ng-template>
+    </div>
+
+    <div class="admin-card p-3" *ngIf="topProducts.length">
+      <h2 class="h6 mb-3">Top prodotti (periodo)</h2>
+      <div class="table-responsive">
+        <table class="table table-sm admin-table mb-0">
+          <thead>
+            <tr>
+              <th>Prodotto</th>
+              <th class="text-end">Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of topProducts">
+              <td>{{ p.product_name }}</td>
+              <td class="text-end">{{ p.qty }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+</ng-container>
+
+<!-- —— Delivery (rider) —— -->
+<ng-container *ngIf="view === 'delivery'">
+  <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+    <div>
+      <h1 class="admin-page-title h3 mb-0">Consegne</h1>
+      <p class="text-muted small mb-0">Ordini delivery pronti e in corso</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a routerLink="/admin/ordini" class="btn btn-sm btn-outline-secondary">Tutti gli ordini</a>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise me-1"></i>Aggiorna
+      </button>
+    </div>
+  </div>
+
+  <app-loading-spinner *ngIf="loading && !stats"></app-loading-spinner>
+  <div class="alert alert-danger" *ngIf="error && !loading">{{ error }}</div>
+  <div class="alert alert-info" *ngIf="stats?.note">{{ stats?.note }}</div>
+
+  <ng-container *ngIf="stats">
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3" *ngFor="let card of deliveryKpis">
+        <div class="admin-card admin-stat p-3 h-100">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="text-muted small">{{ card.label }}</div>
+              <div class="fs-4 fw-semibold lh-1 mt-1">{{ card.value }}</div>
+            </div>
+            <span class="admin-stat__icon"><i class="bi" [ngClass]="card.icon"></i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-card p-3">
+      <h2 class="h6 mb-3">Coda consegne</h2>
+      <div class="dash-queue" *ngIf="queue.length; else emptyDelivery">
+        <article class="dash-queue__card" *ngFor="let o of queue">
+          <div class="dash-queue__head">
+            <div>
+              <a [routerLink]="['/admin/ordini', o.id]" class="fw-semibold text-decoration-none">{{ o.number }}</a>
+              <span class="badge ms-2" [ngClass]="statusBadgeClass(o.status)">{{ statusLabel(o.status) }}</span>
+            </div>
+            <div class="fw-semibold">{{ money(o.total) }}</div>
+          </div>
+          <div class="small mb-1">
+            <strong>{{ o.guest_name || 'Cliente' }}</strong>
+            <span *ngIf="o.guest_phone"> · <a [href]="'tel:' + o.guest_phone">{{ o.guest_phone }}</a></span>
+          </div>
+          <div class="small mb-2" *ngIf="o.address_line"><i class="bi bi-geo-alt me-1"></i>{{ o.address_line }}</div>
+          <div class="dash-queue__items small text-muted mb-2">{{ itemsSummary(o) }}</div>
+          <div class="d-flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn btn-sm theme-btn"
+              *ngFor="let st of o.allowed_next_statuses"
+              [disabled]="updatingId === o.id"
+              (click)="setStatus(o, st)"
+            >
+              <span *ngIf="updatingId === o.id" class="spinner-border spinner-border-sm me-1"></span>
+              {{ statusLabel(st) }}
+            </button>
+            <span class="text-muted small align-self-center" *ngIf="!o.allowed_next_statuses?.length">Nessuna azione</span>
+          </div>
+        </article>
+      </div>
+      <ng-template #emptyDelivery>
+        <p class="text-muted small mb-0">Nessuna consegna in coda.</p>
+      </ng-template>
+    </div>
+  </ng-container>
+</ng-container>
+
+<!-- —— Admin / Editor —— -->
+<ng-container *ngIf="view === 'admin'">
+  <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+    <div>
+      <h1 class="admin-page-title h3 mb-0">Dashboard</h1>
+      <p class="text-muted small mb-0">Panoramica operativa</p>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="load()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise me-1"></i>Aggiorna
+    </button>
+  </div>
+
+  <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+  <div class="alert alert-danger" *ngIf="error && !loading">{{ error }}</div>
+
+  <ng-container *ngIf="stats && !loading">
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3" *ngFor="let card of catalogCards">
+        <a [routerLink]="card.link" class="admin-card admin-dash-link admin-dash-link--{{ card.tone }} p-3 h-100 text-decoration-none">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="admin-dash-link__label">{{ card.label }}</div>
+              <div class="admin-dash-link__value">{{ card.value }}</div>
+              <div class="admin-dash-link__hint">{{ card.hint }}</div>
+            </div>
+            <span class="admin-dash-link__icon"><i class="bi" [ngClass]="card.icon"></i></span>
+          </div>
+          <div class="admin-dash-link__cta"><span>Apri</span><i class="bi bi-arrow-right"></i></div>
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4 col-xl-2" *ngFor="let card of kpiCards">
+        <div class="admin-card admin-stat p-3 h-100">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="text-muted small">{{ card.label }}</div>
+              <div class="fs-4 fw-semibold lh-1 mt-1">{{ card.value }}</div>
+            </div>
+            <span class="admin-stat__icon"><i class="bi" [ngClass]="card.icon"></i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-lg-7">
+        <div class="admin-card p-3 h-100">
+          <h2 class="h6 mb-3">Incasso ultimi giorni</h2>
+          <div class="bar-chart" *ngIf="stats.sales_by_day?.length; else noSales">
+            <div class="bar-chart__col" *ngFor="let day of stats.sales_by_day">
+              <div class="bar-chart__bar" [style.height]="barHeight(day.total)" [title]="money(day.total) + ' · ' + (day.count || 0) + ' ordini'"></div>
+              <div class="bar-chart__label">{{ day.date | date: 'dd/MM' }}</div>
+            </div>
+          </div>
+          <ng-template #noSales><p class="text-muted small mb-0">Nessuna vendita nel periodo.</p></ng-template>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="admin-card p-3 h-100">
+          <h2 class="h6 mb-3">Delivery vs Asporto</h2>
+          <div class="fulfill-bars" *ngIf="fulfillmentTotal; else noFulfill">
+            <div class="fulfill-bars__row">
+              <span>Delivery</span>
+              <div class="fulfill-bars__track">
+                <div class="fulfill-bars__fill fulfill-bars__fill--delivery" [style.width.%]="fulfillmentPct('delivery')"></div>
+              </div>
+              <strong>{{ fulfillmentCount('delivery') }}</strong>
+            </div>
+            <div class="fulfill-bars__row">
+              <span>Asporto</span>
+              <div class="fulfill-bars__track">
+                <div class="fulfill-bars__fill fulfill-bars__fill--pickup" [style.width.%]="fulfillmentPct('pickup')"></div>
+              </div>
+              <strong>{{ fulfillmentCount('pickup') }}</strong>
+            </div>
+          </div>
+          <ng-template #noFulfill><p class="text-muted small mb-0">Nessun dato.</p></ng-template>
+
+          <h2 class="h6 mt-4 mb-2">Stati ordine</h2>
+          <ul class="list-unstyled small mb-0 status-list">
+            <li *ngFor="let row of statusRows" class="d-flex justify-content-between py-1 border-bottom">
+              <span>{{ statusLabel(row.status) }}</span>
+              <strong>{{ row.count }}</strong>
+            </li>
+            <li *ngIf="!statusRows.length" class="text-muted">Nessun ordine nel periodo.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-5">
+        <div class="admin-card p-3 h-100">
+          <h2 class="h6 mb-3">Top prodotti</h2>
+          <div class="table-responsive" *ngIf="topProducts.length; else noTop">
+            <table class="table table-sm admin-table mb-0">
+              <thead>
+                <tr>
+                  <th>Prodotto</th>
+                  <th class="text-end">Qty</th>
+                  <th class="text-end">Incasso</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let p of topProducts">
+                  <td>{{ p.product_name }}</td>
+                  <td class="text-end">{{ p.qty }}</td>
+                  <td class="text-end">{{ money(p.revenue) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ng-template #noTop><p class="text-muted small mb-0">Nessun dato.</p></ng-template>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="admin-card p-3">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 mb-0">Ultimi ordini</h2>
+            <a routerLink="/admin/ordini" class="small">Vedi tutti</a>
+          </div>
+          <div class="table-responsive" *ngIf="recentOrders.length; else noRecent">
+            <table class="table table-sm admin-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>N°</th>
+                  <th>Stato</th>
+                  <th>Cliente</th>
+                  <th class="text-end">Totale</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let o of recentOrders">
+                  <td>
+                    <a [routerLink]="['/admin/ordini', o.id]">{{ o.number }}</a>
+                  </td>
+                  <td><span class="badge" [ngClass]="statusBadgeClass(o.status)">{{ statusLabel(o.status) }}</span></td>
+                  <td>{{ o.guest_name || o.user?.name || '—' }}</td>
+                  <td class="text-end">{{ money(o.total) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ng-template #noRecent>
+            <p class="text-muted small mb-0">Nessun ordine recente.</p>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</ng-container>

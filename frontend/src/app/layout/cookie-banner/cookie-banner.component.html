@@ -1,0 +1,35 @@
+<div class="cookie-banner" *ngIf="visible" role="dialog" aria-live="polite" aria-label="Consenso cookie">
+  <div class="cookie-banner__inner container">
+    <div class="cookie-banner__text">
+      <p class="mb-1">{{ config.cookie_banner_text }}</p>
+      <a
+        class="cookie-banner__link"
+        [href]="config.cookie_policy_url || '/cookie-policy'"
+        target="_blank"
+        rel="noopener"
+      >
+        Cookie policy
+      </a>
+      <span class="mx-1 text-white-50">·</span>
+      <a
+        class="cookie-banner__link"
+        [href]="config.privacy_url || '/privacy'"
+        target="_blank"
+        rel="noopener"
+      >
+        Privacy
+      </a>
+    </div>
+    <div class="cookie-banner__actions">
+      <button type="button" class="btn btn-sm btn-outline-light" (click)="reject()">
+        {{ config.cookie_banner_reject_label || 'Rifiuta' }}
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-light" (click)="manage()">
+        {{ config.cookie_banner_manage_label || 'Gestisci' }}
+      </button>
+      <button type="button" class="btn btn-sm btn-warning" (click)="accept()">
+        {{ config.cookie_banner_accept_label || 'Accetta' }}
+      </button>
+    </div>
+  </div>
+</div>

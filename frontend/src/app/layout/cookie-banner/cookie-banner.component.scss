@@ -1,0 +1,62 @@
+@import 'styles/variables';
+
+.cookie-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1080;
+  background: rgba(17, 17, 17, 0.96);
+  color: #fff;
+  padding: 1rem 0 calc(1rem + env(safe-area-inset-bottom, 0));
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.cookie-banner__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cookie-banner__text {
+  flex: 1 1 280px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+
+  p {
+    margin: 0;
+  }
+}
+
+.cookie-banner__link {
+  color: $color-cheese;
+  text-decoration: underline;
+  font-size: 0.85rem;
+
+  &:hover {
+    color: lighten($color-cheese, 8%);
+  }
+}
+
+.cookie-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 575.98px) {
+  .cookie-banner {
+    bottom: 4.25rem;
+  }
+
+  .cookie-banner__actions {
+    width: 100%;
+
+    .btn {
+      flex: 1 1 auto;
+    }
+  }
+}

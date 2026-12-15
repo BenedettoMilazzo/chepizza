@@ -1,0 +1,283 @@
+@import 'styles/variables';
+
+.fk-normal {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.detail-media {
+  top: 5.5rem;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  background: $color-white;
+  border: 1px solid $color-border;
+  box-shadow: $shadow-soft;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+}
+
+.detail-placeholder {
+  min-height: 320px;
+  background: $color-bg;
+}
+
+.fk-detail-panel {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-soft;
+  padding: 1.75rem 1.5rem;
+
+  @media (min-width: 768px) {
+    padding: 2.25rem;
+  }
+}
+
+.detail-wish-btn {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid $color-border;
+  background: $color-white;
+  color: $color-ink;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+
+  &:hover:not(:disabled) {
+    border-color: $color-brand;
+    color: $color-brand;
+  }
+
+  &.is-active {
+    color: $color-brand;
+    border-color: rgba($color-brand, 0.35);
+    background: rgba($color-brand, 0.08);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.detail-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.65rem 0.85rem;
+
+  &__stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    line-height: 1.15;
+  }
+
+  &__now {
+    font-family: $font-heading;
+    font-weight: 800;
+    font-size: 1.85rem;
+    color: $color-brand;
+  }
+
+  &__was {
+    font-family: $font-heading;
+    font-weight: 600;
+    font-size: 1rem;
+    color: $color-muted;
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  &__badge {
+    align-self: center;
+    background: $color-cheese;
+    color: $color-ink;
+    font-family: $font-heading;
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 0.03em;
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+    line-height: 1;
+  }
+
+  &--sale &__now {
+    font-size: 2rem;
+  }
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border: 2px solid $color-border;
+  border-radius: 9px;
+  background: $color-white;
+  cursor: pointer;
+  margin: 0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font-family: $font-heading;
+  font-weight: 600;
+
+  &.selected {
+    border-color: $color-brand;
+    box-shadow: 0 0 0 1px $color-brand;
+    background: $color-brand-soft;
+  }
+
+  &.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.quantity-control {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid $color-border;
+  border-radius: 9px;
+  overflow: hidden;
+
+  .btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    font-weight: 700;
+    background: $color-bg;
+    color: $color-ink;
+
+    &:hover {
+      background: $color-brand;
+      color: $color-white;
+    }
+  }
+
+  .quantity-value {
+    min-width: 2.5rem;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.15rem;
+    font-family: $font-heading;
+  }
+}
+
+.price {
+  font-family: $font-heading;
+  font-size: 1.75rem;
+  color: $color-brand;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.ingredient-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ingredient-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: $color-bg;
+  border: 1px solid $color-border;
+  font-family: $font-heading;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: $color-ink;
+
+  &--fixed {
+    background: #fff;
+  }
+
+  &--removed {
+    background: transparent;
+    border-style: dashed;
+    color: $color-muted;
+    cursor: pointer;
+
+    &:hover {
+      border-color: $color-brand;
+      color: $color-brand;
+    }
+  }
+
+  &--supplement {
+    background: #fff;
+    border-color: rgba(227, 6, 19, 0.28);
+    box-shadow: 0 2px 8px rgba(17, 17, 17, 0.05);
+
+    .ingredient-chip__restore {
+      background: $color-basil;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .ingredient-chip__remove {
+      background: transparent;
+      color: $color-muted;
+      font-size: 1.15rem;
+      width: 1.2rem;
+      height: 1.2rem;
+
+      &:hover {
+        color: $color-brand;
+      }
+    }
+  }
+}
+
+.ingredient-chip__remove,
+.ingredient-chip__restore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: $color-brand;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.ingredient-chip__restore {
+  background: $color-basil;
+  margin-left: 0.15rem;
+}
+
+.allergens-block {
+  background: rgba(245, 197, 24, 0.12);
+  border: 1px solid rgba(212, 164, 15, 0.45);
+  border-radius: $radius-lg;
+  padding: 0.85rem 1rem;
+}
+
+.allergens-list {
+  margin: 0;
+  padding-left: 1.1rem;
+
+  li {
+    margin-bottom: 0.2rem;
+    font-size: 0.95rem;
+  }
+}

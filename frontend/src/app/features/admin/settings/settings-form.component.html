@@ -1,0 +1,1474 @@
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="admin-page-title h3 mb-0">Impostazioni</h1>
+    <p class="text-muted small mb-0">Profilo, integrazioni, branding e permessi</p>
+  </div>
+  <button type="button" class="btn btn-admin-primary btn-sm" (click)="submit()" [disabled]="saving || loading">
+    <i class="bi bi-check2-circle me-1"></i>{{ saving ? 'Salvataggio…' : 'Salva tutto' }}
+  </button>
+</div>
+
+<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+<div class="alert alert-success" *ngIf="success">{{ success }}</div>
+<div class="text-muted" *ngIf="loading">Caricamento…</div>
+
+<div class="settings-layout" *ngIf="!loading" [formGroup]="form">
+  <nav class="settings-tabs admin-card">
+    <button
+      type="button"
+      class="settings-tabs__btn"
+      *ngFor="let tab of tabs"
+      [class.is-active]="activeTab === tab.id"
+      (click)="setTab(tab.id)"
+    >
+      <i class="bi" [ngClass]="tab.icon"></i>
+      <span>{{ tab.label }}</span>
+    </button>
+  </nav>
+
+  <div class="settings-panel admin-card p-3 p-md-4">
+    <!-- PROFILE -->
+    <ng-container *ngIf="activeTab === 'profile'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1">Profilo aziendale</h2>
+        <p class="text-muted small mb-0">Dati pubblici del ristorante, contatti e orari.</p>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Nome</label>
+          <div class="settings-input"><i class="bi bi-shop"></i><input class="form-control" formControlName="restaurant_name" placeholder="Che Pizza!" /></div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Tagline</label>
+          <div class="settings-input"><i class="bi bi-chat-quote"></i><input class="form-control" formControlName="tagline" placeholder="Asporto e delivery a Catania" /></div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Telefono</label>
+          <div class="settings-input"><i class="bi bi-telephone"></i><input class="form-control" formControlName="phone" placeholder="+39 342 …" /></div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Email</label>
+          <div class="settings-input"><i class="bi bi-envelope"></i><input class="form-control" formControlName="email" placeholder="info@chepizzact.com" /></div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">P. IVA</label>
+          <div class="settings-input"><i class="bi bi-receipt"></i><input class="form-control" formControlName="vat_number" placeholder="IT…" /></div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Codice ATECO</label>
+          <div class="settings-input"><i class="bi bi-upc"></i><input class="form-control" formControlName="ateco_code" placeholder="56.10.11" /></div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Ragione sociale</label>
+          <div class="settings-input"><i class="bi bi-building"></i><input class="form-control" formControlName="legal_name" placeholder="Che Pizza Srl" /></div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Via</label>
+          <div class="settings-input"><i class="bi bi-signpost"></i><input class="form-control" formControlName="street" placeholder="Via Padova 108/110" /></div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Città</label>
+          <div class="settings-input"><i class="bi bi-buildings"></i><input class="form-control" formControlName="city" placeholder="Catania" /></div>
+        </div>
+        <div class="col-md-1">
+          <label class="form-label">PR</label>
+          <div class="settings-input"><i class="bi bi-geo"></i><input class="form-control" formControlName="province" placeholder="CT" /></div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">CAP</label>
+          <div class="settings-input"><i class="bi bi-mailbox"></i><input class="form-control" formControlName="postal_code" placeholder="95100" /></div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-check form-switch mt-4">
+            <input class="form-check-input" type="checkbox" formControlName="delivery_enabled" id="deliv" />
+            <label class="form-check-label" for="deliv">Delivery attivo</label>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-check form-switch mt-4">
+            <input class="form-check-input" type="checkbox" formControlName="pickup_enabled" id="pick" />
+            <label class="form-check-label" for="pick">Asporto attivo</label>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Ordine minimo €</label>
+          <div class="settings-input"><i class="bi bi-currency-euro"></i><input type="number" class="form-control" formControlName="min_order_amount" placeholder="15.00" /></div>
+        </div>
+      </div>
+
+      <h3 class="settings-section-title"><i class="bi bi-share"></i> Social</h3>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Facebook</label>
+          <div class="settings-input"><i class="bi bi-facebook"></i><input class="form-control" formControlName="facebook" placeholder="https://facebook.com/…" /></div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Instagram</label>
+          <div class="settings-input"><i class="bi bi-instagram"></i><input class="form-control" formControlName="instagram" placeholder="https://instagram.com/…" /></div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">TikTok</label>
+          <div class="settings-input"><i class="bi bi-tiktok"></i><input class="form-control" formControlName="tiktok" placeholder="https://tiktok.com/@…" /></div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">YouTube</label>
+          <div class="settings-input"><i class="bi bi-youtube"></i><input class="form-control" formControlName="youtube" placeholder="https://youtube.com/@…" /></div>
+        </div>
+      </div>
+
+      <h3 class="settings-section-title"><i class="bi bi-clock-history"></i> Orari</h3>
+      <div class="table-responsive">
+        <table class="table table-sm admin-table">
+          <thead><tr><th>Giorno</th><th>Apertura</th><th>Chiusura</th><th>Chiuso</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let h of openingHours">
+              <td>{{ dayLabels[h.day_of_week] }}</td>
+              <td><input type="time" class="form-control form-control-sm" [(ngModel)]="h.opens_at" [ngModelOptions]="{standalone: true}" /></td>
+              <td><input type="time" class="form-control form-control-sm" [(ngModel)]="h.closes_at" [ngModelOptions]="{standalone: true}" /></td>
+              <td><input type="checkbox" class="form-check-input" [(ngModel)]="h.is_closed" [ngModelOptions]="{standalone: true}" /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="settings-section-title"><i class="bi bi-map"></i> Mappa (OpenStreetMap fallback)</h3>
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label class="form-label">Latitudine</label>
+          <div class="settings-input"><i class="bi bi-compass"></i><input type="number" step="0.0001" class="form-control" formControlName="map_lat" /></div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Longitudine</label>
+          <div class="settings-input"><i class="bi bi-compass"></i><input type="number" step="0.0001" class="form-control" formControlName="map_lng" /></div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Zoom</label>
+          <div class="settings-input"><i class="bi bi-zoom-in"></i><input type="number" class="form-control" formControlName="map_zoom" /></div>
+        </div>
+      </div>
+      <div class="settings-map">
+        <iframe [src]="osmEmbedUrl()" title="Mappa OpenStreetMap" loading="lazy"></iframe>
+      </div>
+      <p class="small text-muted mt-2 mb-0">Con Google Maps API key (tab Google) il frontend pubblico può usare Maps; qui resta OSM come fallback.</p>
+    </ng-container>
+
+    <!-- BRANDING -->
+    <ng-container *ngIf="activeTab === 'branding'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1">Branding</h2>
+        <p class="text-muted small mb-0">
+          Loghi, favicon e dimensione di visualizzazione per navbar, footer e pannello. Salva per applicare le altezze.
+        </p>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6 col-xl-4" *ngFor="let slot of brandingSlots">
+          <div class="branding-card">
+            <div
+              class="branding-card__preview"
+              [style.minHeight.px]="brandingPreviewMinHeight(slot)"
+            >
+              <img
+                *ngIf="brandingPreviewUrl(slot.id)"
+                [src]="brandingPreviewUrl(slot.id)"
+                [alt]="slot.label"
+                [style.height.px]="slot.sizeable ? brandingHeight(slot.id) : null"
+                [style.width]="slot.sizeable ? 'auto' : null"
+                [style.maxWidth.%]="100"
+              />
+              <span *ngIf="!brandingPreviewUrl(slot.id)" class="text-muted small">Nessun file</span>
+            </div>
+            <div class="fw-semibold mb-1"><i class="bi bi-image me-1"></i>{{ slot.label }}</div>
+            <div class="small text-muted mb-2">{{ slot.hint }}</div>
+            <label class="btn btn-sm btn-outline-secondary mb-0" [class.disabled]="brandingUploading === slot.id">
+              <i class="bi" [ngClass]="brandingUploading === slot.id ? 'bi-hourglass-split' : 'bi-upload'"></i>
+              {{ brandingUploading === slot.id ? 'Caricamento…' : 'Carica' }}
+              <input
+                type="file"
+                accept="image/*,.ico,.svg"
+                hidden
+                [disabled]="brandingUploading === slot.id"
+                (change)="onBrandingUpload(slot.id, $event)"
+              />
+            </label>
+            <div class="branding-card__size mt-3" *ngIf="slot.sizeable">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label small mb-0" [attr.for]="'logo-h-' + slot.id">Altezza</label>
+                <strong class="small">{{ brandingHeight(slot.id) }} px</strong>
+              </div>
+              <input
+                type="range"
+                class="form-range"
+                [id]="'logo-h-' + slot.id"
+                [min]="logoHeightMin"
+                [max]="logoHeightMax"
+                [value]="brandingHeight(slot.id)"
+                (input)="setBrandingHeight(slot.id, $any($event.target).value)"
+              />
+              <div class="admin-input mt-2">
+                <i class="bi bi-arrows-vertical"></i>
+                <input
+                  type="number"
+                  class="form-control form-control-sm"
+                  [min]="logoHeightMin"
+                  [max]="logoHeightMax"
+                  [ngModel]="brandingHeight(slot.id)"
+                  (ngModelChange)="setBrandingHeight(slot.id, $event)"
+                  [name]="'logo_h_' + slot.id"
+                  [ngModelOptions]="{ standalone: true }"
+                />
+              </div>
+            </div>
+            <div class="small text-muted mt-2 text-truncate" *ngIf="brandingPreviewUrl(slot.id)">
+              {{ brandingPreviewUrl(slot.id) }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- GOOGLE -->
+    <ng-container *ngIf="activeTab === 'google'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1"><i class="bi bi-google me-2"></i>Google API</h2>
+        <p class="text-muted small mb-0">
+          Configura Maps, Place ID per le recensioni, reCAPTCHA, OAuth, Calendar, Translation e Search Console.
+          I secret restano mascherati dopo il salvataggio.
+        </p>
+      </div>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-geo-alt-fill me-1 text-danger"></i> Maps &amp; Places</h3>
+            <p class="small text-muted mb-0">JavaScript Maps, Map ID (Advanced Markers) e librerie Places/Geocoding.</p>
+          </div>
+          <a class="small" href="https://console.cloud.google.com/google/maps-apis" target="_blank" rel="noopener">Console Maps</a>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label">Maps / Places API key</label>
+            <div class="settings-input settings-input--reveal">
+              <i class="bi bi-key"></i>
+              <input class="form-control" formControlName="google_maps_key" autocomplete="off" placeholder="AIza…" [type]="revealType('google_maps_key')" />
+              <button type="button" class="settings-input__reveal" (click)="toggleReveal('google_maps_key')" [attr.aria-label]="revealLabel('google_maps_key')">
+                <i class="bi" [ngClass]="revealIcon('google_maps_key')"></i>
+              </button>
+            </div>
+            <div class="form-text">Restringi per HTTP referrer / IP in Google Cloud Console.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Map ID</label>
+            <div class="settings-input"><i class="bi bi-bounding-box"></i><input class="form-control" formControlName="google_map_id" placeholder="map-xxxx" /></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Region bias</label>
+            <div class="settings-input"><i class="bi bi-globe-europe-africa"></i><input class="form-control" formControlName="google_maps_region" placeholder="IT" maxlength="2" /></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Lingua UI</label>
+            <div class="settings-input"><i class="bi bi-translate"></i><input class="form-control" formControlName="google_maps_language" placeholder="it" /></div>
+          </div>
+          <div class="col-md-6 d-flex flex-wrap align-items-end gap-3 pb-1">
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" formControlName="google_maps_libraries_places" id="gLibPlaces" />
+              <label class="form-check-label" for="gLibPlaces">Library Places</label>
+            </div>
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" formControlName="google_maps_libraries_geometry" id="gLibGeo" />
+              <label class="form-check-label" for="gLibGeo">Library Geometry</label>
+            </div>
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" formControlName="google_geocoding_enabled" id="gGeocode" />
+              <label class="form-check-label" for="gGeocode">Geocoding</label>
+            </div>
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" formControlName="google_places_autocomplete" id="gAuto" />
+              <label class="form-check-label" for="gAuto">Places Autocomplete</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-star-fill me-1 text-warning"></i> Google Reviews (Place ID)</h3>
+            <p class="small text-muted mb-0">Place ID della scheda Google Business per mostrare le recensioni sul sito.</p>
+          </div>
+          <a class="small" href="https://developers.google.com/maps/documentation/javascript/place-id" target="_blank" rel="noopener">Come trovare il Place ID</a>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label">Place ID <span class="badge text-bg-danger ms-1">Reviews</span></label>
+            <div class="settings-input settings-input--reveal">
+              <i class="bi bi-pin-map-fill"></i>
+              <input class="form-control" formControlName="google_place_id" placeholder="ChIJ…" [type]="revealType('google_place_id')" autocomplete="off" />
+              <button type="button" class="settings-input__reveal" (click)="toggleReveal('google_place_id')" [attr.aria-label]="revealLabel('google_place_id')">
+                <i class="bi" [ngClass]="revealIcon('google_place_id')"></i>
+              </button>
+            </div>
+            <div class="form-text">Esempio: <code>ChIJxxxxxxxxxxxxxx</code> — obbligatorio per le Google reviews.</div>
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" formControlName="google_reviews_enabled" id="gRevEn" />
+              <label class="form-check-label" for="gRevEn">Mostra reviews sul sito</label>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Max reviews</label>
+            <div class="settings-input"><i class="bi bi-list-ol"></i><input type="number" min="1" max="5" class="form-control" formControlName="google_reviews_max" /></div>
+            <div class="form-text">Google Places restituisce al massimo 5 recensioni.</div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Rating minimo</label>
+            <div class="settings-input"><i class="bi bi-star-half"></i><input type="number" min="0" max="5" step="0.5" class="form-control" formControlName="google_reviews_min_rating" /></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Lingua reviews</label>
+            <div class="settings-input"><i class="bi bi-translate"></i><input class="form-control" formControlName="google_reviews_language" placeholder="it" /></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Ordinamento</label>
+            <div class="settings-input">
+              <i class="bi bi-sort-down"></i>
+              <select class="form-select" formControlName="google_reviews_sort">
+                <option value="most_relevant">Più rilevanti</option>
+                <option value="newest">Più recenti</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Cache (minuti)</label>
+            <div class="settings-input"><i class="bi bi-hourglass-split"></i><input type="number" min="5" class="form-control" formControlName="google_reviews_cache_minutes" /></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-shield-check me-1 text-success"></i> reCAPTCHA</h3>
+            <p class="small text-muted mb-0">Protezione form login, registrazione e checkout.</p>
+          </div>
+          <a class="small" href="https://www.google.com/recaptcha/admin" target="_blank" rel="noopener">Admin reCAPTCHA</a>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Versione</label>
+            <div class="settings-input">
+              <i class="bi bi-shield-lock"></i>
+              <select class="form-select" formControlName="google_recaptcha_version">
+                <option value="v3">reCAPTCHA v3</option>
+                <option value="v2_checkbox">v2 Checkbox</option>
+                <option value="v2_invisible">v2 Invisible</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Site key</label>
+            <div class="settings-input settings-input--reveal">
+              <i class="bi bi-key"></i>
+              <input class="form-control" formControlName="google_recaptcha_site" autocomplete="off" [type]="revealType('google_recaptcha_site')" />
+              <button type="button" class="settings-input__reveal" (click)="toggleReveal('google_recaptcha_site')" [attr.aria-label]="revealLabel('google_recaptcha_site')">
+                <i class="bi" [ngClass]="revealIcon('google_recaptcha_site')"></i>
+              </button>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Secret key</label>
+            <div class="settings-input settings-input--reveal">
+              <i class="bi bi-lock"></i>
+              <input class="form-control" formControlName="google_recaptcha_secret" autocomplete="new-password" [type]="revealType('google_recaptcha_secret')" />
+              <button type="button" class="settings-input__reveal" (click)="toggleReveal('google_recaptcha_secret')" [attr.aria-label]="revealLabel('google_recaptcha_secret')">
+                <i class="bi" [ngClass]="revealIcon('google_recaptcha_secret')"></i>
+              </button>
+            </div>
+          </div>
+          <div class="col-md-4" *ngIf="form.controls.google_recaptcha_version.value === 'v3'">
+            <label class="form-label">Score minimo (v3)</label>
+            <div class="settings-input"><i class="bi bi-speedometer2"></i><input type="number" min="0" max="1" step="0.1" class="form-control" formControlName="google_recaptcha_score" /></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-box-arrow-in-right me-1"></i> OAuth (Login Google)</h3>
+            <p class="small text-muted mb-0">Consenti login/registrazione con account Google.</p>
+          </div>
+          <a class="small" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenziali OAuth</a>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Client ID</label>
+            <div class="settings-input settings-input--reveal">
+              <i class="bi bi-person-badge"></i>
+              <input class="form-control" formControlName="google_oauth_client_id" autocomplete="off" [type]="revealType('google_oauth_client_id')" />
+              <button type="button" class="settings-input__reveal" (click)="toggleReveal('google_oauth_client_id')" [attr.aria-label]="revealLabel('google_oauth_client_id')">
+                <i class="bi" [ngClass]="revealIcon('google_oauth_client_id')"></i>
+              </button>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Client Secret</label>
+            <div class="settings-input settings-input--reveal">
+              <i class="bi bi-lock"></i>
+              <input class="form-control" formControlName="google_oauth_client_secret" autocomplete="new-password" [type]="revealType('google_oauth_client_secret')" />
+              <button type="button" class="settings-input__reveal" (click)="toggleReveal('google_oauth_client_secret')" [attr.aria-label]="revealLabel('google_oauth_client_secret')">
+                <i class="bi" [ngClass]="revealIcon('google_oauth_client_secret')"></i>
+              </button>
+            </div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Redirect URI</label>
+            <div class="settings-input"><i class="bi bi-link-45deg"></i><input class="form-control" formControlName="google_oauth_redirect_uri" placeholder="https://tuodominio.it/auth/google/callback" /></div>
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" formControlName="google_oauth_enabled" id="goauth" />
+              <label class="form-check-label" for="goauth">Abilita login Google</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-calendar3 me-1"></i> Google Calendar</h3>
+            <p class="small text-muted mb-0">Opzionale: sync slot / eventi (API key dedicata o stessa Maps key).</p>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Calendar ID</label>
+            <div class="settings-input"><i class="bi bi-calendar-event"></i><input class="form-control" formControlName="google_calendar_id" placeholder="primary o email@…" /></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Calendar API key</label>
+            <div class="settings-input settings-input--reveal">
+              <i class="bi bi-key"></i>
+              <input class="form-control" formControlName="google_calendar_api_key" autocomplete="off" placeholder="Vuoto = usa Maps key" [type]="revealType('google_calendar_api_key')" />
+              <button type="button" class="settings-input__reveal" (click)="toggleReveal('google_calendar_api_key')" [attr.aria-label]="revealLabel('google_calendar_api_key')">
+                <i class="bi" [ngClass]="revealIcon('google_calendar_api_key')"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-translate me-1"></i> Translation &amp; Search Console</h3>
+            <p class="small text-muted mb-0">Cloud Translation API e meta verification Search Console.</p>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Translation API key</label>
+            <div class="settings-input settings-input--reveal">
+              <i class="bi bi-key"></i>
+              <input class="form-control" formControlName="google_translation_key" autocomplete="off" [type]="revealType('google_translation_key')" />
+              <button type="button" class="settings-input__reveal" (click)="toggleReveal('google_translation_key')" [attr.aria-label]="revealLabel('google_translation_key')">
+                <i class="bi" [ngClass]="revealIcon('google_translation_key')"></i>
+              </button>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Lingua default</label>
+            <div class="settings-input"><i class="bi bi-flag"></i><input class="form-control" formControlName="google_translation_default_lang" placeholder="it" /></div>
+          </div>
+          <div class="col-md-9">
+            <label class="form-label">Search Console verification (content meta)</label>
+            <div class="settings-input"><i class="bi bi-patch-check"></i><input class="form-control" formControlName="google_search_console_verification" placeholder="google-site-verification=…" /></div>
+          </div>
+        </div>
+      </section>
+    </ng-container>
+
+    <!-- EMAIL -->
+    <ng-container *ngIf="activeTab === 'email'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1">Email (SMTP / IMAP)</h2>
+        <p class="text-muted small mb-0">
+          Invio notifiche ordini e lettura casella. Hosting: <code>mail.chepizzact.com</code>
+          (SMTP 465 SSL · IMAP 993 SSL · POP3 995).
+        </p>
+      </div>
+
+      <section class="settings-block mb-4">
+        <div class="settings-block__head">
+          <h3 class="h6 mb-0"><i class="bi bi-send me-2"></i>SMTP (posta in uscita)</h3>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Host</label>
+            <div class="settings-input"><i class="bi bi-hdd-network"></i>
+              <input class="form-control" formControlName="smtp_host" placeholder="mail.chepizzact.com" />
+            </div>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Porta</label>
+            <div class="settings-input"><i class="bi bi-plugin"></i>
+              <input type="number" class="form-control" formControlName="smtp_port" placeholder="465" />
+            </div>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Cifratura</label>
+            <div class="settings-input"><i class="bi bi-shield-lock"></i>
+              <select class="form-select" formControlName="smtp_encryption">
+                <option value="ssl">SSL</option>
+                <option value="tls">TLS</option>
+                <option value="">Nessuna</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Username</label>
+            <div class="settings-input"><i class="bi bi-person"></i>
+              <input class="form-control" formControlName="smtp_username" placeholder="info@chepizzact.it" autocomplete="username" />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Password</label>
+            <div class="settings-input"><i class="bi bi-lock"></i>
+              <input type="password" class="form-control" formControlName="smtp_password" autocomplete="new-password" placeholder="••••••••" />
+            </div>
+            <div class="form-text">Lascia vuoto o <code>***</code> per non modificare la password salvata.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">From address</label>
+            <div class="settings-input"><i class="bi bi-envelope-at"></i>
+              <input class="form-control" formControlName="smtp_from_address" placeholder="info@chepizzact.it" />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">From name</label>
+            <div class="settings-input"><i class="bi bi-card-text"></i>
+              <input class="form-control" formControlName="smtp_from_name" placeholder="Che Pizza!" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-block mb-4">
+        <div class="settings-block__head">
+          <h3 class="h6 mb-0"><i class="bi bi-inbox me-2"></i>IMAP (posta in entrata)</h3>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Host</label>
+            <div class="settings-input"><i class="bi bi-hdd-network"></i>
+              <input class="form-control" formControlName="imap_host" placeholder="mail.chepizzact.com" />
+            </div>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Porta</label>
+            <div class="settings-input"><i class="bi bi-plugin"></i>
+              <input type="number" class="form-control" formControlName="imap_port" placeholder="993" />
+            </div>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Cifratura</label>
+            <div class="settings-input"><i class="bi bi-shield-lock"></i>
+              <select class="form-select" formControlName="imap_encryption">
+                <option value="ssl">SSL</option>
+                <option value="tls">TLS</option>
+                <option value="">Nessuna</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Username</label>
+            <div class="settings-input"><i class="bi bi-person"></i>
+              <input class="form-control" formControlName="imap_username" placeholder="info@chepizzact.it" autocomplete="username" />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Password</label>
+            <div class="settings-input"><i class="bi bi-lock"></i>
+              <input type="password" class="form-control" formControlName="imap_password" autocomplete="new-password" placeholder="••••••••" />
+            </div>
+            <div class="form-text">Lascia vuoto o <code>***</code> per non modificare la password salvata.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <h3 class="h6 mb-0"><i class="bi bi-bell me-2"></i>Notifiche ordini</h3>
+        </div>
+        <p class="text-muted small mb-3">
+          All’inserimento di un ordine partono tre email: riepilogo + PDF pro-forma al cliente,
+          notifica + PDF all’admin, comanda + PDF al pizzaiolo. Separa più indirizzi con virgola.
+        </p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Email admin (notifica ordine)</label>
+            <div class="settings-input"><i class="bi bi-envelope-exclamation"></i>
+              <input class="form-control" formControlName="order_notify_admin_emails" placeholder="admin@chepizzact.it, altro@…" />
+            </div>
+            <div class="form-text">Se vuoto usa l’email del profilo ristorante / from SMTP.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email pizzaiolo (comanda)</label>
+            <div class="settings-input"><i class="bi bi-fire"></i>
+              <input class="form-control" formControlName="order_notify_kitchen_emails" placeholder="cucina@chepizzact.it" />
+            </div>
+            <div class="form-text">Se vuoto usa gli stessi indirizzi admin.</div>
+          </div>
+        </div>
+      </section>
+    </ng-container>
+
+    <!-- SEO -->
+    <ng-container *ngIf="activeTab === 'seo'">
+      <div class="settings-panel__head d-flex flex-wrap align-items-start justify-content-between gap-2">
+        <div>
+          <h2 class="h5 mb-1">SEO</h2>
+          <p class="text-muted small mb-0">
+            Meta tag, keywords, Open Graph, Twitter Card, indicizzazione, verifica e JSON-LD.
+          </p>
+        </div>
+        <button type="button" class="theme-btn theme-btn--sm" (click)="autofillSeoFromProfile()">
+          <i class="bi bi-magic"></i> Compila automaticamente
+        </button>
+      </div>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-google me-1"></i> Meta di base</h3>
+            <p class="small text-muted mb-0">Title, description, keywords e author di default.</p>
+          </div>
+          <span class="small text-muted">title ≤ 60 · description ≤ 160</span>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <label class="form-label d-flex justify-content-between gap-2" for="seoTitle">
+              <span>Title tag</span>
+              <span class="seo-counter" [class.is-warn]="seoTitleOver">{{ seoTitleLen }}/60</span>
+            </label>
+            <div class="settings-input">
+              <i class="bi bi-type-h1"></i>
+              <input id="seoTitle" class="form-control" formControlName="seo_title" placeholder="Che Pizza! — Asporto e delivery a Catania" />
+            </div>
+
+            <label class="form-label d-flex justify-content-between gap-2 mt-3" for="seoDesc">
+              <span>Meta description</span>
+              <span class="seo-counter" [class.is-warn]="seoDescriptionOver">{{ seoDescriptionLen }}/160</span>
+            </label>
+            <div class="settings-input settings-input--textarea">
+              <i class="bi bi-text-paragraph"></i>
+              <textarea id="seoDesc" class="form-control" rows="3" formControlName="seo_description" placeholder="Pizze, hamburger e senza glutine a Catania…"></textarea>
+            </div>
+
+            <label class="form-label mt-3" for="seoKeywords">Keywords</label>
+            <div class="settings-input">
+              <i class="bi bi-tags"></i>
+              <input id="seoKeywords" class="form-control" formControlName="seo_keywords" placeholder="pizza catania, asporto, delivery, senza glutine" />
+            </div>
+            <div class="form-text">Separate da virgola. Utili per directory / tool; Google le ignora in ranking.</div>
+
+            <label class="form-label mt-3" for="seoAuthor">Author</label>
+            <div class="settings-input">
+              <i class="bi bi-person"></i>
+              <input id="seoAuthor" class="form-control" formControlName="seo_author" placeholder="Che Pizza Catania" />
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="seo-serp-preview" aria-label="Anteprima risultato Google">
+              <div class="seo-serp-preview__label">Anteprima Google</div>
+              <div class="seo-serp-preview__url">
+                <span class="seo-serp-preview__favicon">C</span>
+                <div>
+                  <div class="seo-serp-preview__site">{{ form.controls.restaurant_name.value || 'Che Pizza!' }}</div>
+                  <div class="seo-serp-preview__crumb">https://{{ seoSerpUrl }}</div>
+                </div>
+              </div>
+              <div class="seo-serp-preview__title">{{ seoSerpTitle }}</div>
+              <div class="seo-serp-preview__desc">{{ seoSerpDescription }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-signpost-2 me-1"></i> Indicizzazione &amp; sito</h3>
+            <p class="small text-muted mb-0">Robots, canonical, sitemap, geo e theme-color.</p>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="seoRobots">Robots</label>
+            <div class="settings-input">
+              <i class="bi bi-robot"></i>
+              <select id="seoRobots" class="form-select" formControlName="seo_robots">
+                <option value="index,follow">index, follow</option>
+                <option value="noindex,follow">noindex, follow</option>
+                <option value="index,nofollow">index, nofollow</option>
+                <option value="noindex,nofollow">noindex, nofollow</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="seoCanonical">Canonical URL</label>
+            <div class="settings-input">
+              <i class="bi bi-link-45deg"></i>
+              <input id="seoCanonical" class="form-control" formControlName="seo_canonical" placeholder="https://www.chepizza.it/" />
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="seoSitemap">Sitemap URL</label>
+            <div class="settings-input">
+              <i class="bi bi-diagram-3"></i>
+              <input id="seoSitemap" class="form-control" formControlName="seo_sitemap_url" placeholder="https://www.chepizzact.com/sitemap.xml" />
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="settings-block settings-block--nested border rounded p-3 bg-light">
+              <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+                <div>
+                  <h4 class="h6 mb-1"><i class="bi bi-file-earmark-code me-1"></i> File di indicizzazione</h4>
+                  <p class="small text-muted mb-0">
+                    Genera <code>sitemap.xml</code> e <code>robots.txt</code> nella root del sito pubblico.
+                  </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="generateSeoFiles('sitemap')"
+                    [disabled]="!!seoGenerating"
+                  >
+                    <span *ngIf="seoGenerating === 'sitemap'" class="spinner-border spinner-border-sm me-1"></span>
+                    Genera sitemap.xml
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="generateSeoFiles('robots')"
+                    [disabled]="!!seoGenerating"
+                  >
+                    <span *ngIf="seoGenerating === 'robots'" class="spinner-border spinner-border-sm me-1"></span>
+                    Genera robots.txt
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    (click)="generateSeoFiles('both')"
+                    [disabled]="!!seoGenerating"
+                  >
+                    <span *ngIf="seoGenerating === 'both'" class="spinner-border spinner-border-sm me-1"></span>
+                    Genera entrambi
+                  </button>
+                </div>
+              </div>
+              <div class="small">
+                <a href="/sitemap.xml" target="_blank" rel="noopener">Apri sitemap.xml</a>
+                <span class="mx-2 text-muted">·</span>
+                <a href="/robots.txt" target="_blank" rel="noopener">Apri robots.txt</a>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="seoTheme">Theme color</label>
+            <div class="settings-input">
+              <i class="bi bi-palette"></i>
+              <input id="seoTheme" class="form-control" formControlName="seo_theme_color" placeholder="#E30613" />
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="seoGeoR">Geo region</label>
+            <div class="settings-input">
+              <i class="bi bi-geo"></i>
+              <input id="seoGeoR" class="form-control" formControlName="seo_geo_region" placeholder="IT-CT" />
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="seoGeoP">Geo placename</label>
+            <div class="settings-input">
+              <i class="bi bi-geo-alt"></i>
+              <input id="seoGeoP" class="form-control" formControlName="seo_geo_placename" placeholder="Catania" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-facebook me-1"></i> Open Graph</h3>
+            <p class="small text-muted mb-0">Facebook, WhatsApp, LinkedIn, Messenger.</p>
+          </div>
+          <a class="small" href="https://developers.facebook.com/tools/debug/" target="_blank" rel="noopener">Debugger Meta</a>
+        </div>
+        <div class="row g-3 align-items-start">
+          <div class="col-lg-7">
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label class="form-label">og:title</label>
+                <div class="settings-input"><i class="bi bi-type"></i><input class="form-control" formControlName="seo_og_title" placeholder="Vuoto = usa title tag" /></div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">og:type</label>
+                <div class="settings-input">
+                  <i class="bi bi-box"></i>
+                  <select class="form-select" formControlName="seo_og_type">
+                    <option value="website">website</option>
+                    <option value="restaurant.restaurant">restaurant.restaurant</option>
+                    <option value="article">article</option>
+                    <option value="product">product</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">og:description</label>
+                <div class="settings-input settings-input--textarea"><i class="bi bi-text-paragraph"></i><textarea class="form-control" rows="2" formControlName="seo_og_description" placeholder="Vuoto = usa meta description"></textarea></div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">og:site_name</label>
+                <div class="settings-input"><i class="bi bi-building"></i><input class="form-control" formControlName="seo_og_site_name" placeholder="Che Pizza!" /></div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">og:locale</label>
+                <div class="settings-input"><i class="bi bi-translate"></i><input class="form-control" formControlName="seo_og_locale" placeholder="it_IT" /></div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">og:url</label>
+                <div class="settings-input"><i class="bi bi-link-45deg"></i><input class="form-control" formControlName="seo_og_url" placeholder="https://www.chepizza.it/" /></div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">og:image:alt</label>
+                <div class="settings-input"><i class="bi bi-card-text"></i><input class="form-control" formControlName="seo_og_image_alt" placeholder="Pizza e branding Che Pizza" /></div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">og:image</label>
+                <div class="settings-input"><i class="bi bi-image"></i><input class="form-control" formControlName="seo_og_image" placeholder="https://…/og-1200x630.jpg oppure carica sotto" (input)="seoOgBroken = false" /></div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                  <label class="btn btn-sm btn-outline-secondary mb-0">
+                    <span *ngIf="seoUploading === 'og_image'" class="spinner-border spinner-border-sm me-1"></span>
+                    <i class="bi bi-upload" *ngIf="seoUploading !== 'og_image'"></i>
+                    Carica immagine
+                    <input type="file" accept="image/*" class="d-none" (change)="onSeoImageUpload('og_image', $event)" [disabled]="!!seoUploading" />
+                  </label>
+                  <span class="form-text mb-0">Consigliato 1200×630 px. Anteprima a destra.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="seo-og-preview" *ngIf="seoOgImageUrl; else seoOgEmpty">
+              <img *ngIf="!seoOgBroken" [src]="seoOgImageUrl" alt="OG preview" (error)="onSeoOgError()" (load)="onSeoOgLoad()" />
+              <div class="seo-og-preview__fallback" *ngIf="seoOgBroken"><i class="bi bi-image-alt"></i><span>Immagine non raggiungibile</span></div>
+              <div class="seo-og-preview__meta">
+                <div class="seo-og-preview__domain">{{ seoSerpUrl }}</div>
+                <div class="seo-og-preview__title">{{ seoOgPreviewTitle }}</div>
+                <div class="seo-og-preview__desc">{{ seoOgPreviewDescription }}</div>
+              </div>
+            </div>
+            <ng-template #seoOgEmpty>
+              <div class="seo-og-preview seo-og-preview--empty"><i class="bi bi-card-image"></i><span>Inserisci og:image per l’anteprima</span></div>
+            </ng-template>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-twitter-x me-1"></i> Twitter Card</h3>
+            <p class="small text-muted mb-0">X / Twitter. Se title/description/image sono vuoti, riprendono Open Graph.</p>
+          </div>
+          <a class="small" href="https://cards-dev.twitter.com/validator" target="_blank" rel="noopener">Card Validator</a>
+        </div>
+        <div class="row g-3 align-items-start">
+          <div class="col-lg-7">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">twitter:card</label>
+                <div class="settings-input">
+                  <i class="bi bi-layout-text-window"></i>
+                  <select class="form-select" formControlName="seo_twitter_card">
+                    <option value="summary">summary</option>
+                    <option value="summary_large_image">summary_large_image</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">twitter:site</label>
+                <div class="settings-input"><i class="bi bi-at"></i><input class="form-control" formControlName="seo_twitter_site" placeholder="@chepizza" /></div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">twitter:creator</label>
+                <div class="settings-input"><i class="bi bi-at"></i><input class="form-control" formControlName="seo_twitter_creator" placeholder="@chepizza" /></div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">twitter:title</label>
+                <div class="settings-input"><i class="bi bi-type"></i><input class="form-control" formControlName="seo_twitter_title" placeholder="Vuoto = og:title / title" /></div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">twitter:description</label>
+                <div class="settings-input settings-input--textarea"><i class="bi bi-text-paragraph"></i><textarea class="form-control" rows="2" formControlName="seo_twitter_description" placeholder="Vuoto = og:description"></textarea></div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">twitter:image</label>
+                <div class="settings-input"><i class="bi bi-image"></i><input class="form-control" formControlName="seo_twitter_image" placeholder="Vuoto = og:image" (input)="seoTwBroken = false" /></div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                  <label class="btn btn-sm btn-outline-secondary mb-0">
+                    <span *ngIf="seoUploading === 'twitter_image'" class="spinner-border spinner-border-sm me-1"></span>
+                    <i class="bi bi-upload" *ngIf="seoUploading !== 'twitter_image'"></i>
+                    Carica immagine
+                    <input type="file" accept="image/*" class="d-none" (change)="onSeoImageUpload('twitter_image', $event)" [disabled]="!!seoUploading" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="seo-og-preview seo-tw-preview" *ngIf="seoTwitterImageUrl; else seoTwEmpty">
+              <img *ngIf="!seoTwBroken" [src]="seoTwitterImageUrl" alt="Twitter preview" (error)="seoTwBroken = true" (load)="seoTwBroken = false" />
+              <div class="seo-og-preview__fallback" *ngIf="seoTwBroken"><i class="bi bi-image-alt"></i><span>Immagine non raggiungibile</span></div>
+              <div class="seo-og-preview__meta">
+                <div class="seo-og-preview__domain">{{ form.controls.seo_twitter_site.value || 'X / Twitter' }}</div>
+                <div class="seo-og-preview__title">{{ seoTwitterPreviewTitle }}</div>
+                <div class="seo-og-preview__desc">{{ seoTwitterPreviewDescription }}</div>
+              </div>
+            </div>
+            <ng-template #seoTwEmpty>
+              <div class="seo-og-preview seo-og-preview--empty"><i class="bi bi-twitter-x"></i><span>Imposta twitter:image o og:image</span></div>
+            </ng-template>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-patch-check me-1"></i> Verifica ownership</h3>
+            <p class="small text-muted mb-0">Meta tag di verifica per Search Console e altri motori.</p>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Google Search Console</label>
+            <div class="settings-input">
+              <i class="bi bi-google"></i>
+              <input
+                class="form-control"
+                formControlName="seo_google_site_verification"
+                placeholder="Token google-site-verification"
+              />
+            </div>
+            <div class="form-text">Solo il codice (senza prefisso). Genera il meta <code>google-site-verification</code>.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Bing</label>
+            <div class="settings-input"><i class="bi bi-bing"></i><input class="form-control" formControlName="seo_bing_verification" placeholder="msvalidate.01=…" /></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Yandex</label>
+            <div class="settings-input"><i class="bi bi-search"></i><input class="form-control" formControlName="seo_yandex_verification" /></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Pinterest</label>
+            <div class="settings-input"><i class="bi bi-pinterest"></i><input class="form-control" formControlName="seo_pinterest_verification" /></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-braces me-1"></i> Dati strutturati (JSON-LD)</h3>
+            <p class="small text-muted mb-0">Schema.org Restaurant / LocalBusiness.</p>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="badge text-bg-success" *ngIf="seoJsonLdValid === true">JSON valido</span>
+            <span class="badge text-bg-warning" *ngIf="seoJsonLdValid === false">JSON non valido</span>
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="generateRestaurantJsonLd()">
+              <i class="bi bi-magic"></i> Genera schema ristorante
+            </button>
+          </div>
+        </div>
+        <div class="settings-input settings-input--textarea">
+          <i class="bi bi-filetype-json"></i>
+          <textarea class="form-control font-monospace" rows="10" formControlName="seo_jsonld" spellcheck="false" placeholder='{ "@context": "https://schema.org", "@type": "Restaurant" }'></textarea>
+        </div>
+      </section>
+    </ng-container>
+
+    <!-- TRACKING -->
+    <ng-container *ngIf="activeTab === 'tracking'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1">Tracking</h2>
+        <p class="text-muted small mb-0">Tag manager, analytics e pixel.</p>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Google Tag Manager ID</label><div class="settings-input"><i class="bi bi-box"></i><input class="form-control" formControlName="gtm_id" placeholder="GTM-XXXX" /></div></div>
+        <div class="col-md-6"><label class="form-label">Google Analytics 4</label><div class="settings-input"><i class="bi bi-graph-up"></i><input class="form-control" formControlName="ga4_id" placeholder="G-XXXX" /></div></div>
+        <div class="col-md-6"><label class="form-label">Google Ads</label><div class="settings-input"><i class="bi bi-badge-ad"></i><input class="form-control" formControlName="google_ads_id" /></div></div>
+        <div class="col-md-6"><label class="form-label">Meta Pixel ID</label><div class="settings-input"><i class="bi bi-meta"></i><input class="form-control" formControlName="meta_pixel_id" /></div></div>
+      </div>
+    </ng-container>
+
+    <!-- GETRESPONSE -->
+    <ng-container *ngIf="activeTab === 'getresponse'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1">GetResponse</h2>
+        <p class="text-muted small mb-0">Sincronizzazione liste email marketing.</p>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">API key</label><div class="settings-input"><i class="bi bi-key"></i><input class="form-control" formControlName="getresponse_api_key" /></div></div>
+        <div class="col-md-6"><label class="form-label">List ID</label><div class="settings-input"><i class="bi bi-list-ul"></i><input class="form-control" formControlName="getresponse_list_id" /></div></div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="getresponse_sync" id="grsync" />
+            <label class="form-check-label" for="grsync">Sincronizza contatti ordini</label>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- MAILCHIMP -->
+    <ng-container *ngIf="activeTab === 'mailchimp'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1">Mailchimp</h2>
+        <p class="text-muted small mb-0">Audience e sync contatti.</p>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">API key</label><div class="settings-input"><i class="bi bi-key"></i><input class="form-control" formControlName="mailchimp_api_key" /></div></div>
+        <div class="col-md-6"><label class="form-label">Audience ID</label><div class="settings-input"><i class="bi bi-people"></i><input class="form-control" formControlName="mailchimp_audience_id" /></div></div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="mailchimp_sync" id="mcsync" />
+            <label class="form-check-label" for="mcsync">Sincronizza contatti</label>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- META -->
+    <ng-container *ngIf="activeTab === 'meta'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1">Meta API (Facebook / Instagram)</h2>
+        <p class="text-muted small mb-0">App, page token e Instagram Business.</p>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">App ID</label><div class="settings-input"><i class="bi bi-app-indicator"></i><input class="form-control" formControlName="meta_app_id" /></div></div>
+        <div class="col-md-6"><label class="form-label">App Secret</label><div class="settings-input"><i class="bi bi-lock"></i><input type="password" class="form-control" formControlName="meta_app_secret" autocomplete="new-password" /></div></div>
+        <div class="col-md-6"><label class="form-label">Page ID</label><div class="settings-input"><i class="bi bi-file-earmark"></i><input class="form-control" formControlName="meta_page_id" /></div></div>
+        <div class="col-md-6"><label class="form-label">Page token</label><div class="settings-input"><i class="bi bi-key"></i><input class="form-control" formControlName="meta_page_token" /></div></div>
+        <div class="col-md-6"><label class="form-label">Instagram Business ID</label><div class="settings-input"><i class="bi bi-instagram"></i><input class="form-control" formControlName="meta_instagram_id" /></div></div>
+        <div class="col-md-6"><label class="form-label">Instagram token</label><div class="settings-input"><i class="bi bi-key"></i><input class="form-control" formControlName="meta_instagram_token" /></div></div>
+      </div>
+      <p class="small text-muted mt-3 mb-0">Le credenziali sono salvate per collegare i post; la sync automatica feed è prevista come step successivo.</p>
+    </ng-container>
+
+    <!-- PERMISSIONS -->
+    <ng-container *ngIf="activeTab === 'permissions'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1">Permessi e ordine sidebar</h2>
+        <p class="text-muted small mb-0">
+          Trascina le voci per ordinare il menu del pannello. Sotto, la matrice ruoli × menu: puoi abilitare o disabilitare ogni voce anche per Admin.
+        </p>
+      </div>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-list-ul me-1"></i> Ordine menu</h3>
+            <p class="small text-muted mb-0">Drag and drop. L’ordine si applica dopo «Salva».</p>
+          </div>
+        </div>
+        <div
+          class="sidebar-order-list"
+          cdkDropList
+          (cdkDropListDropped)="dropSidebarOrder($event)"
+        >
+          <div
+            class="sidebar-order-row"
+            *ngFor="let id of sidebarOrder; let i = index"
+            cdkDrag
+          >
+            <button type="button" class="sidebar-order-handle btn btn-sm btn-light" cdkDragHandle aria-label="Trascina">
+              <i class="bi bi-grip-vertical"></i>
+            </button>
+            <span class="sidebar-order-index">{{ i + 1 }}</span>
+            <span class="sidebar-order-label">{{ sidebarLabel(id) }}</span>
+            <span class="sidebar-order-id text-muted small">{{ id }}</span>
+            <div *cdkDragPlaceholder class="sidebar-order-row sidebar-order-row--placeholder"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-block">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-shield-lock me-1"></i> Matrice permessi</h3>
+            <p class="small text-muted mb-0">Abilita o disabilita le voci per ogni ruolo, incluso Admin. Dopo «Salva» la sidebar si aggiorna.</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="setRolePermissions('admin', true)">
+              Admin: tutte
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="setRolePermissions('admin', false)">
+              Admin: nessuna
+            </button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm admin-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Voce</th>
+                <th *ngFor="let role of panelRoles" class="text-center text-capitalize">{{ role }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let id of sidebarOrder">
+                <td>{{ sidebarLabel(id) }}</td>
+                <td *ngFor="let role of panelRoles" class="text-center">
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    [checked]="!!permissions[role][id]"
+                    (change)="togglePermission(role, id, $any($event.target).checked)"
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </ng-container>
+
+    <!-- PAYMENTS -->
+    <ng-container *ngIf="activeTab === 'payments'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1">Metodi di pagamento</h2>
+        <p class="text-muted small mb-0">Abilita i gateway e inserisci le credenziali.</p>
+      </div>
+      <div class="row g-3">
+        <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" formControlName="pay_cash" id="pcash" /><label class="form-check-label" for="pcash"><i class="bi bi-cash-coin me-1"></i>Contrassegno / contanti alla consegna o ritiro</label></div></div>
+        <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" formControlName="pay_bank" id="pbank" /><label class="form-check-label" for="pbank"><i class="bi bi-bank me-1"></i>Bonifico</label></div></div>
+        <div class="col-md-6" *ngIf="form.controls.pay_bank.value"><label class="form-label">IBAN</label><div class="settings-input"><i class="bi bi-credit-card-2-front"></i><input class="form-control" formControlName="pay_bank_iban" /></div></div>
+        <div class="col-md-6" *ngIf="form.controls.pay_bank.value"><label class="form-label">Intestatario</label><div class="settings-input"><i class="bi bi-person"></i><input class="form-control" formControlName="pay_bank_holder" /></div></div>
+        <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" formControlName="pay_paypal" id="ppaypal" /><label class="form-check-label" for="ppaypal"><i class="bi bi-paypal me-1"></i>PayPal</label></div></div>
+        <div class="col-md-6" *ngIf="form.controls.pay_paypal.value"><label class="form-label">Client ID</label><div class="settings-input"><i class="bi bi-key"></i><input class="form-control" formControlName="pay_paypal_client" /></div></div>
+        <div class="col-md-6" *ngIf="form.controls.pay_paypal.value"><label class="form-label">Secret</label><div class="settings-input"><i class="bi bi-lock"></i><input type="password" class="form-control" formControlName="pay_paypal_secret" autocomplete="new-password" /></div></div>
+        <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" formControlName="pay_nexi" id="pnexi" /><label class="form-check-label" for="pnexi"><i class="bi bi-credit-card me-1"></i>Nexi</label></div></div>
+        <div class="col-md-6" *ngIf="form.controls.pay_nexi.value"><label class="form-label">Alias</label><div class="settings-input"><i class="bi bi-tag"></i><input class="form-control" formControlName="pay_nexi_alias" /></div></div>
+        <div class="col-md-6" *ngIf="form.controls.pay_nexi.value"><label class="form-label">Secret / MAC</label><div class="settings-input"><i class="bi bi-lock"></i><input type="password" class="form-control" formControlName="pay_nexi_secret" autocomplete="new-password" /></div></div>
+        <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" formControlName="pay_stripe" id="pstripe" /><label class="form-check-label" for="pstripe"><i class="bi bi-stripe me-1"></i>Stripe</label></div></div>
+        <div class="col-md-6" *ngIf="form.controls.pay_stripe.value"><label class="form-label">Publishable key</label><div class="settings-input"><i class="bi bi-key"></i><input class="form-control" formControlName="pay_stripe_public" /></div></div>
+        <div class="col-md-6" *ngIf="form.controls.pay_stripe.value"><label class="form-label">Secret key</label><div class="settings-input"><i class="bi bi-lock"></i><input type="password" class="form-control" formControlName="pay_stripe_secret" autocomplete="new-password" /></div></div>
+      </div>
+    </ng-container>
+
+    <!-- WHATSAPP -->
+    <ng-container *ngIf="activeTab === 'whatsapp'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1"><i class="bi bi-whatsapp me-2 text-success"></i>Widget WhatsApp</h2>
+        <p class="text-muted small mb-0">
+          Bottone flottante sul sito pubblico. Usa il prefisso internazionale senza + (es. 3934…).
+        </p>
+      </div>
+      <div class="settings-block mb-3">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0">Contatto e messaggio</h3>
+            <p class="small text-muted mb-0">Apre WhatsApp Web/App con il testo già compilato.</p>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Numero (con prefisso)</label>
+            <div class="settings-input">
+              <i class="bi bi-whatsapp"></i>
+              <input class="form-control" formControlName="wa_number" placeholder="393xxxxxxxxx" />
+            </div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Messaggio precompilato</label>
+            <div class="settings-input">
+              <i class="bi bi-chat-dots"></i>
+              <input class="form-control" formControlName="wa_message" placeholder="Ciao! Vorrei ordinare…" />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Testo sul bottone</label>
+            <div class="settings-input">
+              <i class="bi bi-tag"></i>
+              <input class="form-control" formControlName="wa_label" placeholder="WhatsApp" />
+            </div>
+            <p class="form-text mb-0">Etichetta accanto all’icona sul sito (es. «Ordina su WhatsApp»).</p>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Posizione sul sito</label>
+            <div class="settings-input">
+              <i class="bi bi-layout-sidebar"></i>
+              <select class="form-select" formControlName="wa_position">
+                <option value="right">Basso a destra</option>
+                <option value="left">Basso a sinistra</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" formControlName="wa_widget" id="waw" />
+              <label class="form-check-label" for="waw">Mostra widget flottante sul sito</label>
+            </div>
+            <p class="small text-muted mb-0 mt-1">
+              Se attivo, i visitatori vedono il pulsante verde WhatsApp su tutte le pagine pubbliche.
+            </p>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- TELEGRAM -->
+    <ng-container *ngIf="activeTab === 'telegram'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1">Integrazione Telegram</h2>
+        <p class="text-muted small mb-0">Bot per notifiche ordini allo staff.</p>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Bot token</label><div class="settings-input"><i class="bi bi-robot"></i><input class="form-control" formControlName="tg_bot_token" /></div></div>
+        <div class="col-md-6"><label class="form-label">Chat ID</label><div class="settings-input"><i class="bi bi-chat-square-text"></i><input class="form-control" formControlName="tg_chat_id" /></div></div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="tg_notify_orders" id="tgord" />
+            <label class="form-check-label" for="tgord">Notifiche nuovi ordini</label>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ELENOMENU -->
+    <ng-container *ngIf="activeTab === 'elencomenu'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1">ElencoMenu</h2>
+        <p class="text-muted small mb-0">
+          Pull manuale del catalogo da
+          <a href="https://elencomenu.it/admin/settings/api" target="_blank" rel="noopener">elencomenu.it</a>
+          e push automatico dei prodotti creati/modificati/eliminati nel pannello (serve API token con permessi
+          scrittura).
+        </p>
+      </div>
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="elencomenu_enabled" id="em_en" />
+            <label class="form-check-label" for="em_en">Abilita sync ElencoMenu</label>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              formControlName="elencomenu_push_enabled"
+              id="em_push"
+            />
+            <label class="form-check-label" for="em_push">Invia modifiche prodotti a elencomenu</label>
+          </div>
+          <div class="form-text">
+            Su create / update / delete prodotto nel pannello aggiorna anche elencomenu. Richiede API token con
+            scrittura.
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Slug attività</label>
+          <div class="settings-input">
+            <i class="bi bi-link-45deg"></i>
+            <input class="form-control" formControlName="elencomenu_slug" placeholder="che-pizza-3" />
+          </div>
+          <div class="form-text">Es. <code>che-pizza-3</code> → /restaurants/che-pizza-3</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Base URL</label>
+          <div class="settings-input">
+            <i class="bi bi-globe2"></i>
+            <input class="form-control" formControlName="elencomenu_base_url" placeholder="https://elencomenu.it" />
+          </div>
+        </div>
+        <div class="col-md-8">
+          <label class="form-label">API token (opzionale)</label>
+          <div class="settings-input">
+            <i class="bi bi-key"></i>
+            <input
+              type="password"
+              class="form-control"
+              formControlName="elencomenu_api_token"
+              autocomplete="new-password"
+              placeholder="Da elencomenu → Impostazioni → API"
+            />
+          </div>
+          <div class="form-text">Per lo slug pubblico non è obbligatorio. Lascia vuoto per tenere il token già salvato.</div>
+        </div>
+        <div class="col-12">
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="syncElencomenuCatalog()"
+            [disabled]="elencomenuSyncing || saving"
+          >
+            <i class="bi bi-cloud-download me-1"></i>
+            {{ elencomenuSyncing ? 'Aggiornamento in corso…' : 'Aggiorna catalogo da elencomenu' }}
+          </button>
+          <button type="submit" class="btn btn-outline-secondary ms-2" [disabled]="saving || elencomenuSyncing">
+            Salva impostazioni
+          </button>
+        </div>
+        <div
+          class="col-12"
+          *ngIf="
+            elencomenuLastSyncAt ||
+            elencomenuLastStats ||
+            elencomenuLastError ||
+            elencomenuLastPushAt ||
+            elencomenuLastPushError
+          "
+        >
+          <div class="alert alert-light border small mb-0">
+            <div *ngIf="elencomenuLastSyncAt"><strong>Ultima sync (pull):</strong> {{ elencomenuLastSyncAt }}</div>
+            <div *ngIf="elencomenuLastStats as st">
+              <strong>Risultato pull:</strong>
+              {{ st.products || 0 }} prodotti · {{ st.categories || 0 }} categorie · {{ st.supplements || 0 }} supplementi
+              <span *ngIf="st.source"> · {{ st.source }}</span>
+            </div>
+            <div class="text-danger" *ngIf="elencomenuLastError">
+              <strong>Errore pull:</strong> {{ elencomenuLastError }}
+            </div>
+            <div *ngIf="elencomenuLastPushAt"><strong>Ultimo push:</strong> {{ elencomenuLastPushAt }}</div>
+            <div class="text-danger" *ngIf="elencomenuLastPushError">
+              <strong>Errore push:</strong> {{ elencomenuLastPushError }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- OPENAI -->
+    <ng-container *ngIf="activeTab === 'openai'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1">OpenAI</h2>
+        <p class="text-muted small mb-0">
+          Configura API key e modello. Import menu da foto/file e chatbot arriveranno in un secondo step.
+        </p>
+      </div>
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="openai_enabled" id="oai_en" />
+            <label class="form-check-label" for="oai_en">Abilita OpenAI</label>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <label class="form-label">API key</label>
+          <div class="settings-input"><i class="bi bi-key"></i><input type="password" class="form-control" formControlName="openai_api_key" autocomplete="new-password" /></div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Modello</label>
+          <div class="settings-input"><i class="bi bi-cpu"></i><input class="form-control" formControlName="openai_model" placeholder="gpt-4o-mini" /></div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Organization ID (opzionale)</label>
+          <div class="settings-input"><i class="bi bi-building"></i><input class="form-control" formControlName="openai_organization" /></div>
+        </div>
+        <div class="col-12"><hr class="my-1" /><h3 class="h6 text-muted text-uppercase">Widget chat (futuro)</h3></div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="openai_widget_enabled" id="oai_w" />
+            <label class="form-check-label" for="oai_w">Abilita widget chatbot sul sito</label>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Posizione widget</label>
+          <select class="form-select" formControlName="openai_widget_position">
+            <option value="bottom-right">Basso destra</option>
+            <option value="bottom-left">Basso sinistra</option>
+            <option value="top-right">Alto destra</option>
+            <option value="top-left">Alto sinistra</option>
+          </select>
+        </div>
+        <div class="col-md-8">
+          <label class="form-label">Pagine (virgola: all, home, menu, …)</label>
+          <div class="settings-input"><i class="bi bi-layout-text-window"></i><input class="form-control" formControlName="openai_widget_pages" /></div>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="activeTab === 'gdpr'">
+      <div class="settings-panel__head">
+        <h2 class="h5 mb-1">GDPR &amp; policy</h2>
+        <p class="text-muted small mb-0">
+          Link legali e cookie banner. I testi delle pagine Privacy / Cookie / Termini si modificano in
+          <a routerLink="/admin/pagine">Editor site</a>.
+        </p>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label">URL Privacy</label>
+          <div class="settings-input"><i class="bi bi-link-45deg"></i><input class="form-control" formControlName="gdpr_privacy_url" placeholder="/privacy" /></div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">URL Cookie policy</label>
+          <div class="settings-input"><i class="bi bi-link-45deg"></i><input class="form-control" formControlName="gdpr_cookie_policy_url" placeholder="/cookie-policy" /></div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">URL Termini</label>
+          <div class="settings-input"><i class="bi bi-link-45deg"></i><input class="form-control" formControlName="gdpr_terms_url" placeholder="/termini-e-condizioni" /></div>
+        </div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="gdpr_cookie_banner_enabled" id="gdpr_banner" />
+            <label class="form-check-label" for="gdpr_banner">Mostra cookie banner</label>
+          </div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Testo banner</label>
+          <textarea class="form-control" rows="3" formControlName="gdpr_cookie_banner_text"></textarea>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Bottone Accetta</label>
+          <input class="form-control" formControlName="gdpr_cookie_accept_label" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Bottone Rifiuta</label>
+          <input class="form-control" formControlName="gdpr_cookie_reject_label" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Bottone Gestisci</label>
+          <input class="form-control" formControlName="gdpr_cookie_manage_label" />
+        </div>
+      </div>
+
+      <section class="settings-block mb-3">
+        <div class="settings-block__head">
+          <div>
+            <h3 class="h6 mb-0"><i class="bi bi-file-earmark-text me-1"></i> Contenuti pagine legali</h3>
+            <p class="small text-muted mb-0">Modifica i testi completi dall’Editor site.</p>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a routerLink="/admin/pagine/privacy" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-pencil"></i> Privacy policy
+          </a>
+          <a routerLink="/admin/pagine/cookie-policy" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-pencil"></i> Cookie policy
+          </a>
+          <a routerLink="/admin/pagine/termini-e-condizioni" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-pencil"></i> Termini e condizioni
+          </a>
+        </div>
+      </section>
+    </ng-container>
+  </div>
+</div>

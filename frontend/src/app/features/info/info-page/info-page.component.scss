@@ -1,0 +1,160 @@
+@import 'styles/variables';
+
+.fk-info-card {
+  background: $color-white;
+  border-radius: $radius-lg;
+  border: 1px solid $color-border;
+  box-shadow: $shadow-soft;
+  padding: 2rem 1.75rem;
+
+  @media (min-width: 768px) {
+    padding: 2.75rem;
+  }
+
+  .lead {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+}
+
+.info-media {
+  border-radius: $radius-lg;
+  overflow: hidden;
+  box-shadow: $shadow-soft;
+  border: 1px solid $color-border;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+}
+
+.info-offer-intro {
+  text-align: center;
+}
+
+.info-offer-band {
+  border-radius: $radius-lg;
+  background: linear-gradient(135deg, $color-brand 0%, $color-brand-dark 100%);
+  color: #fff;
+  overflow: hidden;
+
+  &__inner {
+    padding: 2rem 1.5rem;
+    text-align: center;
+
+    @media (min-width: 768px) {
+      padding: 2.5rem 2rem;
+    }
+  }
+
+  .h3 {
+    color: #fff;
+    text-transform: uppercase;
+  }
+
+  p {
+    opacity: 0.92;
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+}
+
+.info-contact-list {
+  li {
+    display: flex;
+    gap: 0.85rem;
+    margin-bottom: 1.1rem;
+
+    i {
+      color: $color-brand;
+      font-size: 1.25rem;
+      margin-top: 0.15rem;
+    }
+
+    strong {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: $color-muted;
+      margin-bottom: 0.15rem;
+    }
+
+    a {
+      color: $color-ink;
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover {
+        color: $color-brand;
+      }
+    }
+  }
+}
+
+.info-hours {
+  li {
+    padding: 0.2rem 0;
+    border-bottom: 1px dashed $color-border;
+    font-weight: 500;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+}
+
+.info-map-card {
+  border-radius: $radius-lg;
+  overflow: hidden;
+  border: 1px solid $color-border;
+  box-shadow: $shadow-soft;
+  min-height: 320px;
+  height: 100%;
+  background: $color-bg;
+
+  iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    border: 0;
+    display: block;
+  }
+
+  &--wide iframe {
+    min-height: 380px;
+  }
+}
+
+.fk-info-card {
+  .form-label {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.03em;
+  }
+
+  .form-control {
+    border-radius: 0.55rem;
+    min-height: 2.75rem;
+  }
+
+  textarea.form-control {
+    min-height: 8rem;
+  }
+}
+
+.info-page-body {
+  :where(p, ul, ol) {
+    margin-bottom: 1rem;
+  }
+
+  :where(a) {
+    color: $color-brand;
+    font-weight: 600;
+  }
+}

@@ -1,0 +1,106 @@
+<article
+  class="card-product"
+  [class.card-product--fk]="variant === 'fk'"
+  [class.card-product--sale]="hasDiscount"
+>
+  <ng-container *ngIf="variant === 'fk'; else defaultCard">
+    <div class="fk-food-item">
+      <div class="fk-food-item__media">
+        <span class="product-card__sale-badge" *ngIf="hasDiscount">−{{ discountPercent }}%</span>
+        <button
+          type="button"
+          class="fk-food-item__icon fk-food-item__icon--heart"
+          [class.is-active]="wishlisted"
+          (click)="toggleWishlist($event)"
+          [attr.aria-label]="wishlisted ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
+          [attr.aria-pressed]="wishlisted"
+        >
+          <i class="bi" [ngClass]="wishlisted ? 'bi-heart-fill' : 'bi-heart'"></i>
+        </button>
+        <button
+          type="button"
+          class="fk-food-item__icon fk-food-item__icon--bag"
+          (click)="addToCart($event)"
+          [attr.aria-label]="labelAddCart + ' ' + displayName"
+        >
+          <i class="bi" [ngClass]="added ? 'bi-check-lg' : 'bi-bag'"></i>
+        </button>
+        <a [routerLink]="['/menu', product.slug]" class="fk-food-item__image-link">
+          <img
+            *ngIf="imageUrl; else fkPlaceholder"
+            [src]="imageUrl"
+            [alt]="displayName || product.name"
+            loading="lazy"
+            (error)="onImgError($event)"
+          />
+          <ng-template #fkPlaceholder>
+            <div class="fk-food-item__placeholder"><i class="bi bi-fire"></i></div>
+          </ng-template>
+        </a>
+      </div>
+      <div class="fk-food-item__body">
+        <div class="fk-food-item__price" [class.fk-food-item__price--sale]="hasDiscount">
+          <span class="price-now"><app-price-display [value]="price"></app-price-display></span>
+          <span class="price-was" *ngIf="hasDiscount"><app-price-display [value]="listPrice"></app-price-display></span>
+        </div>
+        <h3 class="fk-food-item__title">
+          <a [routerLink]="['/menu', product.slug]">{{ displayName || product.name }}</a>
+        </h3>
+        <button type="button" class="fk-food-item__cart" (click)="addToCart($event)">
+          {{ added ? labelAdded : labelAddCart }}
+        </button>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #defaultCard>
+    <a [routerLink]="['/menu', product.slug]" class="text-decoration-none text-reset d-block">
+      <div class="product-card__media">
+        <img
+          *ngIf="imageUrl; else placeholder"
+          [src]="imageUrl"
+          [alt]="displayName || product.name"
+          loading="lazy"
+          (error)="onImgError($event)"
+        />
+        <ng-template #placeholder>
+          <div class="product-card__placeholder">
+            <i class="bi bi-fire"></i>
+          </div>
+        </ng-template>
+        <button
+          type="button"
+          class="product-card__wish"
+          [class.is-active]="wishlisted"
+          (click)="toggleWishlist($event)"
+          [attr.aria-label]="wishlisted ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
+          [attr.aria-pressed]="wishlisted"
+        >
+          <i class="bi" [ngClass]="wishlisted ? 'bi-heart-fill' : 'bi-heart'"></i>
+        </button>
+        <span *ngIf="product.is_featured && !hasDiscount" class="badge product-card__badge">Top</span>
+        <span class="product-card__sale-badge" *ngIf="hasDiscount">−{{ discountPercent }}%</span>
+        <span class="product-card__cart-hint" aria-hidden="true">
+          <i class="bi bi-plus-lg"></i>
+        </span>
+      </div>
+      <div class="product-card__body">
+        <p class="product-card__cat" *ngIf="displayCat || product.category">{{ displayCat || product.category?.name }}</p>
+        <h3 class="h5 mb-1">{{ displayName || product.name }}</h3>
+        <p class="text-muted small mb-2 product-card__desc">
+          {{ displayDesc }}
+        </p>
+        <div class="d-flex align-items-center justify-content-between gap-2">
+          <div class="product-card__prices" [class.product-card__prices--sale]="hasDiscount">
+            <span class="price-now"><app-price-display [value]="price"></app-price-display></span>
+            <span class="price-was" *ngIf="hasDiscount"><app-price-display [value]="listPrice"></app-price-display></span>
+          </div>
+          <span class="product-card__cta" (click)="addToCart($event)">
+            <i class="bi" [ngClass]="added ? 'bi-check-lg' : 'bi-bag-plus'"></i>
+            {{ added ? ('common.ok' | t) : labelAdd }}
+          </span>
+        </div>
+      </div>
+    </a>
+  </ng-template>
+</article>

@@ -1,0 +1,48 @@
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="admin-page-title h3 mb-0">Utenti</h1>
+    <p class="text-muted small mb-0">Admin, editor, rider, pizzaiolo e clienti (user)</p>
+  </div>
+  <a routerLink="/admin/utenti/nuovo" class="btn btn-admin-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>Nuovo utente
+  </a>
+</div>
+
+<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+<app-admin-datatable
+  [columns]="columns"
+  [rows]="users"
+  [loading]="loading"
+  title="Utenti"
+  filename="utenti-che-pizza"
+  emptyMessage="Nessun utente."
+  (deleteSelected)="onBulkDelete($event)"
+  (importRows)="onImport($event)"
+></app-admin-datatable>
+
+<ng-template #roleTpl let-u>
+  <span class="role-badge" [ngClass]="'role-badge--' + (u.role || 'user')">{{ u.role_label || u.role }}</span>
+</ng-template>
+
+<ng-template #actionsTpl let-u>
+  <div class="admin-action-btns">
+    <a
+      class="admin-action-btn"
+      [routerLink]="['/admin/utenti', u.id]"
+      title="Modifica"
+      aria-label="Modifica"
+    >
+      <i class="bi bi-pencil"></i>
+    </a>
+    <button
+      type="button"
+      class="admin-action-btn admin-action-btn--danger"
+      (click)="remove(u)"
+      title="Elimina"
+      aria-label="Elimina"
+    >
+      <i class="bi bi-trash3"></i>
+    </button>
+  </div>
+</ng-template>

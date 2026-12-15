@@ -1,0 +1,79 @@
+<div class="admin-page-head d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <a routerLink="/admin/pagine" class="small text-muted text-decoration-none">
+      <i class="bi bi-arrow-left"></i> Tutte le pagine
+    </a>
+    <h1 class="h3 mb-1 mt-1">{{ pageHeading }}</h1>
+    <p class="text-muted small mb-0" *ngIf="previewPath">
+      Anteprima:
+      <a [href]="previewPath" target="_blank" rel="noopener">{{ previewPath }}</a>
+    </p>
+  </div>
+  <button type="button" class="btn btn-primary" [disabled]="saving || loading" (click)="save()">
+    <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+    {{ saving ? 'Salvataggio…' : 'Salva' }}
+  </button>
+</div>
+
+<div class="alert alert-danger" *ngIf="error" role="alert">{{ error }}</div>
+<app-loading-spinner *ngIf="loading"></app-loading-spinner>
+
+<form class="settings-block" [formGroup]="form" *ngIf="!loading" (ngSubmit)="save()">
+  <div class="row g-3">
+    <div class="col-md-8">
+      <label class="form-label" for="pageTitle">Titolo</label>
+      <input id="pageTitle" class="form-control" formControlName="title" />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="pageSlug">Slug URL</label>
+      <input
+        id="pageSlug"
+        class="form-control font-monospace"
+        formControlName="slug"
+        [readonly]="slugReadonly"
+      />
+      <div class="form-text" *ngIf="isCreate">Diventa /pagina/{{ form.controls.slug.value || '…' }}</div>
+      <div class="form-text" *ngIf="slugReadonly">Slug di sistema non modificabile.</div>
+    </div>
+
+    <div class="col-12" *ngIf="showMapForm">
+      <div class="d-flex flex-wrap gap-4">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" formControlName="show_map" id="showMap" />
+          <label class="form-check-label" for="showMap">Mostra mappa</label>
+        </div>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" formControlName="show_form" id="showForm" />
+          <label class="form-check-label" for="showForm">Mostra form contatto</label>
+        </div>
+      </div>
+      <p class="small text-muted mt-2 mb-0">
+        Telefono, email, indirizzo e orari arrivano da
+        <a routerLink="/admin/impostazioni/profile">Profilo</a>.
+      </p>
+    </div>
+
+    <div class="col-12" *ngIf="isCreate || (meta && !meta.system)">
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" formControlName="enabled" id="pageEnabled" />
+        <label class="form-check-label" for="pageEnabled">Pubblicata</label>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <label class="form-label">Contenuto</label>
+      <app-admin-html-editor
+        formControlName="body"
+        [rows]="16"
+        placeholder="<p>Testo della pagina…</p>"
+        [generateContext]="'Pagina «' + pageHeading + '» del sito Che Pizza Catania'"
+      ></app-admin-html-editor>
+      <div class="form-text">Editor visuale, vista codice, inserimento HTML e generazione AI (OpenAI).</div>
+    </div>
+
+    <div class="col-12 d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="saving">Salva</button>
+      <a routerLink="/admin/pagine" class="btn btn-outline-secondary">Annulla</a>
+    </div>
+  </div>
+</form>

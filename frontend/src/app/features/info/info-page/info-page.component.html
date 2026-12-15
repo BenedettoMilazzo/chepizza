@@ -1,0 +1,229 @@
+<section class="page-banner">
+  <div class="container container-narrow">
+    <p class="page-banner__eyebrow">Che Pizza!</p>
+    <h1>{{ title }}</h1>
+    <ul class="page-banner__crumb">
+      <li><a routerLink="/">Home</a></li>
+      <li class="sep">/</li>
+      <li class="current">{{ title }}</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section-pad bg-cream">
+  <div class="container container-narrow">
+    <!-- Chi siamo -->
+    <div class="row g-4 align-items-center" *ngIf="isChiSiamo">
+      <div class="col-lg-6" *ngIf="aboutImage">
+        <div class="info-media">
+          <img [src]="aboutImage" [alt]="title" />
+        </div>
+      </div>
+      <div [class]="aboutImage ? 'col-lg-6' : 'col-lg-8 mx-auto'">
+        <div class="fk-info-card">
+          <div class="info-page-body" *ngIf="bodyHtml" [innerHTML]="bodyHtml"></div>
+          <p class="lead mb-4" *ngIf="!bodyHtml">{{ body }}</p>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <a routerLink="/menu" class="theme-btn">
+              <i class="bi bi-bag-check"></i> Vai al menu
+            </a>
+            <a routerLink="/contatti" class="btn btn-outline-dark">
+              <i class="bi bi-geo-alt"></i> Contatti
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Offerte -->
+    <ng-container *ngIf="isOfferte">
+      <div class="row justify-content-center mb-4">
+        <div class="col-lg-9">
+          <div class="fk-info-card info-offer-intro">
+            <div class="info-page-body" *ngIf="bodyHtml" [innerHTML]="bodyHtml"></div>
+            <p class="lead mb-0" *ngIf="!bodyHtml">{{ body }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="info-offer-band mb-4">
+        <div class="info-offer-band__inner">
+          <span class="badge text-bg-warning text-dark">Promo</span>
+          <h2 class="h3 mb-2">Ordina online e risparmia</h2>
+          <p class="mb-3">Asporto e delivery a Catania — scopri il menu e le combo del momento.</p>
+          <a routerLink="/menu" class="theme-btn theme-btn-yellow">
+            <i class="bi bi-lightning-charge"></i> Scopri il menu
+          </a>
+        </div>
+      </div>
+      <div *ngIf="loadingFeatured" class="text-center py-4 text-muted">Caricamento prodotti…</div>
+      <div class="row g-3" *ngIf="!loadingFeatured && featuredProducts.length">
+        <div class="col-6 col-md-4 col-lg-3" *ngFor="let p of featuredProducts">
+          <app-product-card [product]="p"></app-product-card>
+        </div>
+      </div>
+      <div class="text-center mt-4" *ngIf="!loadingFeatured">
+        <a routerLink="/menu" class="theme-btn">
+          <i class="bi bi-bag-check"></i> Vedi tutto il menu
+        </a>
+      </div>
+    </ng-container>
+
+    <!-- Contatti -->
+    <ng-container *ngIf="isContatti">
+      <div class="row g-4">
+        <div [class]="showForm ? 'col-lg-5' : 'col-lg-6'">
+          <div class="fk-info-card h-100">
+            <h2 class="h5 text-uppercase mb-3">Come contattarci</h2>
+            <ul class="info-contact-list list-unstyled mb-4">
+              <li *ngIf="restaurant?.address">
+                <i class="bi bi-geo-alt-fill"></i>
+                <div>
+                  <strong>Indirizzo</strong>
+                  <div>
+                    {{ restaurant!.address.street }}<br />
+                    {{ restaurant!.address.postal_code }} {{ restaurant!.address.city }}
+                    ({{ restaurant!.address.province }})
+                  </div>
+                </div>
+              </li>
+              <li *ngIf="phone">
+                <i class="bi bi-telephone-fill"></i>
+                <div>
+                  <strong>Telefono</strong>
+                  <div><a [href]="phoneHref()">{{ phone }}</a></div>
+                </div>
+              </li>
+              <li *ngIf="email">
+                <i class="bi bi-envelope-fill"></i>
+                <div>
+                  <strong>Email</strong>
+                  <div><a [href]="'mailto:' + email">{{ email }}</a></div>
+                </div>
+              </li>
+              <li>
+                <i class="bi bi-whatsapp"></i>
+                <div>
+                  <strong>WhatsApp</strong>
+                  <div>
+                    <a [href]="whatsappUrl" target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+
+            <h3 class="h6 text-uppercase mb-2">Orari</h3>
+            <ul class="info-hours list-unstyled mb-4">
+              <li *ngFor="let line of hoursLines">{{ line }}</li>
+            </ul>
+
+            <div class="info-page-body" *ngIf="bodyHtml" [innerHTML]="bodyHtml"></div>
+            <p *ngIf="!bodyHtml && body">{{ body }}</p>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <a routerLink="/menu" class="theme-btn">
+                <i class="bi bi-bag-check"></i> Ordina ora
+              </a>
+              <a [href]="whatsappUrl" class="btn btn-whatsapp" target="_blank" rel="noopener">
+                <i class="bi bi-whatsapp"></i> WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-7" *ngIf="showForm">
+          <div class="fk-info-card h-100">
+            <h2 class="h5 text-uppercase mb-3">Scrivici</h2>
+            <p class="text-muted small mb-3">Compila il form e ti risponderemo al più presto.</p>
+
+            <div class="alert alert-success" *ngIf="contactDone" role="status">
+              Messaggio inviato. Ti risponderemo al più presto.
+            </div>
+            <div class="alert alert-danger" *ngIf="contactError">{{ contactError }}</div>
+
+            <form [formGroup]="contactForm" (ngSubmit)="submitContact()" novalidate *ngIf="!contactDone">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="contactName">Nome *</label>
+                  <input id="contactName" class="form-control" formControlName="name" autocomplete="name" />
+                  <div class="invalid-feedback d-block" *ngIf="contactForm.controls.name.touched && contactForm.controls.name.invalid">
+                    Inserisci il tuo nome.
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="contactEmail">Email *</label>
+                  <input id="contactEmail" type="email" class="form-control" formControlName="email" autocomplete="email" />
+                  <div class="invalid-feedback d-block" *ngIf="contactForm.controls.email.touched && contactForm.controls.email.invalid">
+                    Inserisci un’email valida.
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="contactPhone">Telefono</label>
+                  <input id="contactPhone" class="form-control" formControlName="phone" autocomplete="tel" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="contactSubject">Oggetto</label>
+                  <input id="contactSubject" class="form-control" formControlName="subject" />
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="contactMessage">Messaggio *</label>
+                  <textarea id="contactMessage" class="form-control" rows="5" formControlName="message"></textarea>
+                  <div class="invalid-feedback d-block" *ngIf="contactForm.controls.message.touched && contactForm.controls.message.invalid">
+                    Scrivi un messaggio di almeno 10 caratteri.
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" formControlName="privacy" id="contactPrivacy" />
+                    <label class="form-check-label" for="contactPrivacy">
+                      Acconsento al trattamento dei dati per rispondere alla richiesta
+                      (<a routerLink="/privacy" target="_blank">Privacy</a>.
+                    </label>
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="contactForm.controls.privacy.touched && contactForm.controls.privacy.invalid">
+                    Consenso obbligatorio.
+                  </div>
+                </div>
+                <div class="col-12 d-flex flex-wrap align-items-center gap-3">
+                  <button type="submit" class="theme-btn" [disabled]="contactSubmitting">
+                    <span *ngIf="contactSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+                    {{ contactSubmitting ? 'Invio…' : 'Invia messaggio' }}
+                  </button>
+                  <span class="small text-muted" *ngIf="recaptchaEnabled">Protetto da reCAPTCHA v3.</span>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="col-12" *ngIf="showMap && mapEmbedUrl">
+          <div class="info-map-card info-map-card--wide">
+            <iframe
+              [src]="mapEmbedUrl"
+              title="Mappa Che Pizza Catania"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Altre pagine (privacy, faq, …) -->
+    <div class="row justify-content-center" *ngIf="!isChiSiamo && !isOfferte && !isContatti">
+      <div class="col-lg-8">
+        <div class="fk-info-card">
+          <div class="info-page-body" *ngIf="bodyHtml" [innerHTML]="bodyHtml"></div>
+          <p class="lead mb-4" *ngIf="!bodyHtml">{{ body }}</p>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <a routerLink="/menu" class="theme-btn">
+              <i class="bi bi-bag-check"></i> Vai al menu
+            </a>
+            <a [href]="whatsappUrl" class="btn btn-whatsapp" target="_blank" rel="noopener">
+              <i class="bi bi-whatsapp"></i> WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

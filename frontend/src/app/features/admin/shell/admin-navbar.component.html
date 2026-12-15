@@ -1,0 +1,59 @@
+<header class="admin-navbar px-3 py-2">
+  <button
+    type="button"
+    class="btn btn-link admin-navbar__toggle"
+    (click)="menuToggle.emit()"
+    aria-label="Apri o chiudi menu"
+  >
+    <i class="bi bi-list fs-4"></i>
+  </button>
+  <div class="admin-navbar__title d-none d-md-block small text-muted">Pannello di controllo</div>
+
+  <div class="ms-auto d-flex align-items-center gap-2">
+    <div class="admin-user-menu" *ngIf="user">
+      <button
+        type="button"
+        class="admin-user-menu__trigger"
+        (click)="toggleMenu($event)"
+        [attr.aria-expanded]="menuOpen"
+        aria-haspopup="true"
+      >
+        <span class="admin-user-menu__avatar" aria-hidden="true">{{ initials }}</span>
+        <span class="admin-user-menu__meta d-none d-sm-flex">
+          <span class="admin-user-menu__name">{{ user.name }}</span>
+          <span class="admin-user-menu__role text-capitalize">{{ user.role }}</span>
+        </span>
+        <i class="bi bi-chevron-down admin-user-menu__caret" [class.is-open]="menuOpen"></i>
+      </button>
+
+      <div class="admin-user-menu__dropdown" *ngIf="menuOpen" role="menu">
+        <div class="admin-user-menu__head">
+          <span class="admin-user-menu__avatar admin-user-menu__avatar--lg">{{ initials }}</span>
+          <div>
+            <div class="fw-semibold">{{ user.name }}</div>
+            <div class="small text-muted">{{ user.email }}</div>
+          </div>
+        </div>
+        <div class="admin-user-menu__divider"></div>
+        <a
+          class="admin-user-menu__item"
+          role="menuitem"
+          [routerLink]="['/admin/utenti', user.id]"
+          (click)="closeMenu()"
+        >
+          <i class="bi bi-person-circle"></i>
+          <span>Profilo</span>
+        </a>
+        <a class="admin-user-menu__item" role="menuitem" routerLink="/" (click)="closeMenu()">
+          <i class="bi bi-shop-window"></i>
+          <span>Vai al sito</span>
+        </a>
+        <div class="admin-user-menu__divider"></div>
+        <button type="button" class="admin-user-menu__item admin-user-menu__item--danger" role="menuitem" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>

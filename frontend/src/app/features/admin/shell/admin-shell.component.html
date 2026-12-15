@@ -1,0 +1,24 @@
+<div
+  class="admin-shell"
+  [class.admin-shell--sidebar-open]="sidebarOpen"
+  [class.admin-shell--collapsed]="sidebarCollapsed"
+>
+  <app-admin-sidebar
+    [collapsed]="sidebarCollapsed"
+    (navigate)="closeSidebar()"
+    (toggleCollapse)="toggleSidebar()"
+  ></app-admin-sidebar>
+  <div class="admin-shell__backdrop" *ngIf="sidebarOpen" (click)="closeSidebar()"></div>
+  <div class="admin-shell__main">
+    <app-admin-navbar (menuToggle)="toggleSidebar()"></app-admin-navbar>
+    <div class="admin-shell__content">
+      <router-outlet></router-outlet>
+    </div>
+    <footer class="admin-shell__footer">
+      <div class="admin-shell__footer-inner">
+        <span>© {{ year }} Che Pizza — Pannello di controllo</span>
+        <a routerLink="/" target="_blank" rel="noopener">Vai al sito</a>
+      </div>
+    </footer>
+  </div>
+</div>

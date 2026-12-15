@@ -1,0 +1,76 @@
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="admin-page-title h3 mb-0">Prenotazioni</h1>
+    <p class="text-muted small mb-0">Richieste tavolo dal sito</p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <select class="form-select form-select-sm" style="width: 10rem" [(ngModel)]="statusFilter" (ngModelChange)="load()">
+      <option value="">Tutti gli stati</option>
+      <option value="pending">In attesa</option>
+      <option value="confirmed">Confermate</option>
+      <option value="cancelled">Annullate</option>
+      <option value="completed">Completate</option>
+    </select>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i>
+    </button>
+  </div>
+</div>
+
+<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+<app-admin-datatable
+  [columns]="columns"
+  [rows]="rows"
+  [loading]="loading"
+  title="Prenotazioni"
+  filename="prenotazioni-che-pizza"
+  emptyMessage="Nessuna prenotazione."
+  [showImport]="false"
+  [selectable]="false"
+></app-admin-datatable>
+
+<ng-template #statusTpl let-r>
+  <span
+    class="badge"
+    [ngClass]="{
+      'text-bg-warning': r.status === 'pending',
+      'text-bg-success': r.status === 'confirmed',
+      'text-bg-secondary': r.status === 'cancelled',
+      'text-bg-primary': r.status === 'completed'
+    }"
+  >{{ statusLabel(r.status) }}</span>
+</ng-template>
+
+<ng-template #actionsTpl let-r>
+  <div class="admin-action-btns">
+    <button
+      type="button"
+      class="admin-action-btn"
+      title="Conferma"
+      [disabled]="busyId === r.id || r.status === 'confirmed'"
+      (click)="setStatus(r, 'confirmed')"
+    >
+      <i class="bi bi-check-lg"></i>
+    </button>
+    <button
+      type="button"
+      class="admin-action-btn"
+      title="Annulla"
+      [disabled]="busyId === r.id || r.status === 'cancelled'"
+      (click)="setStatus(r, 'cancelled')"
+    >
+      <i class="bi bi-x-lg"></i>
+    </button>
+    <button
+      type="button"
+      class="admin-action-btn admin-action-btn--danger"
+      title="Elimina"
+      [disabled]="busyId === r.id"
+      (click)="remove(r)"
+    >
+      <i class="bi bi-trash3"></i>
+    </button>
+  </div>
+  <div class="small text-muted mt-1" *ngIf="r.notes" [title]="r.notes">{{ r.notes }}</div>
+</ng-template>

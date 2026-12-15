@@ -1,0 +1,124 @@
+<div class="mb-3">
+  <a routerLink="/admin/ordini" class="small text-decoration-none">&larr; Torna agli ordini</a>
+  <h1 class="admin-page-title h3 mt-1" *ngIf="order">Ordine {{ order.number }}</h1>
+  <h1 class="admin-page-title h3 mt-1" *ngIf="!order && !loading">Dettaglio ordine</h1>
+</div>
+
+<app-loading-spinner *ngIf="loading"></app-loading-spinner>
+<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+<ng-container *ngIf="order && !loading">
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="admin-card p-3 mb-3">
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+          <span class="badge" [ngClass]="statusBadgeClass(order.status)">{{ statusLabel(order.status) }}</span>
+          <span class="badge bg-light text-dark text-capitalize">{{ order.fulfillment_method }}</span>
+          <span class="badge bg-light text-dark">Pagamento: {{ order.payment_status }}</span>
+          <span class="text-muted small ms-auto" *ngIf="order.created_at">{{ order.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+
+        <h2 class="h6">Articoli</h2>
+        <div class="table-responsive">
+          <table class="table table-sm admin-table">
+            <thead>
+              <tr>
+                <th>Prodotto</th>
+                <th class="text-center">Qtà</th>
+                <th class="text-end">Prezzo</th>
+                <th class="text-end">Totale</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of order.items || []">
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <img
+                      *ngIf="itemImageUrl(item) as src"
+                      class="order-item-thumb"
+                      [src]="src"
+                      [alt]="item.product_name"
+                      width="48"
+                      height="48"
+                    />
+                    <div>
+                      <div>{{ item.product_name }}</div>
+                      <div class="small text-muted" *ngIf="item.options?.length">
+                        <span *ngFor="let opt of item.options; let last = last">{{ opt.name }}<span *ngIf="!last">, </span></span>
+                      </div>
+                      <div class="small text-muted" *ngIf="item.notes">Note: {{ item.notes }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-end">{{ money(item.unit_price) }}</td>
+                <td class="text-end">{{ money(item.line_total) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="text-end small">
+          <div>Subtotale: {{ money(order.subtotal) }}</div>
+          <div *ngIf="order.discount_amount">Sconto: −{{ money(order.discount_amount) }}</div>
+          <div *ngIf="order.delivery_fee">Consegna: {{ money(order.delivery_fee) }}</div>
+          <div class="fw-semibold fs-5 mt-1">Totale: {{ money(order.total) }}</div>
+        </div>
+      </div>
+
+      <div class="admin-card p-3" *ngIf="order.status_history?.length">
+        <h2 class="h6">Cronologia stati</h2>
+        <ul class="list-unstyled mb-0 small">
+          <li *ngFor="let h of order.status_history" class="mb-2 border-bottom pb-2">
+            <span class="fw-semibold">{{ statusLabel(h.to_status) }}</span>
+            <span class="text-muted" *ngIf="h.from_status"> (da {{ statusLabel(h.from_status) }})</span>
+            <div class="text-muted">{{ h.created_at | date: 'dd/MM/yyyy HH:mm' }} <span *ngIf="h.user">· {{ h.user.name }}</span></div>
+            <div *ngIf="h.note">{{ h.note }}</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="admin-card p-3 mb-3">
+        <h2 class="h6">Cliente</h2>
+        <p class="mb-1">{{ order.guest_name || order.user?.name || '—' }}</p>
+        <p class="mb-1 small">{{ order.guest_email || order.user?.email || '—' }}</p>
+        <p class="mb-0 small">{{ order.guest_phone || order.user?.phone || '—' }}</p>
+        <ng-container *ngIf="order.address_snapshot as addr">
+          <hr />
+          <h3 class="h6">Indirizzo</h3>
+          <p class="small mb-0">
+            {{ addr['street'] }} {{ addr['civic'] }}<br />
+            {{ addr['postal_code'] }} {{ addr['city'] }}
+          </p>
+        </ng-container>
+        <p class="small mt-2 mb-0" *ngIf="order.customer_notes"><strong>Note:</strong> {{ order.customer_notes }}</p>
+      </div>
+
+      <div class="admin-card p-3">
+        <h2 class="h6">Cambia stato</h2>
+        <div class="alert alert-danger py-2 small" *ngIf="actionError">{{ actionError }}</div>
+        <div class="mb-2" *ngIf="nextStatuses().length; else noTransitions">
+          <label class="form-label small" for="note">Nota (opzionale)</label>
+          <input id="note" class="form-control form-control-sm mb-2" [(ngModel)]="note" />
+          <div class="d-grid gap-2">
+            <button
+              type="button"
+              class="btn btn-sm"
+              [ngClass]="status === 'cancelled' ? 'btn-outline-danger' : 'btn-primary'"
+              *ngFor="let status of nextStatuses()"
+              [disabled]="updating"
+              (click)="setStatus(status)"
+            >
+              {{ statusLabel(status) }}
+            </button>
+          </div>
+        </div>
+        <ng-template #noTransitions>
+          <p class="text-muted small mb-0">Nessuna transizione disponibile.</p>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</ng-container>

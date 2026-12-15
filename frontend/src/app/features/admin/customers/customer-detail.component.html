@@ -1,0 +1,261 @@
+<div class="mb-3 d-flex justify-content-between align-items-start flex-wrap gap-2">
+  <div>
+    <a routerLink="/admin/clienti" class="small text-decoration-none">&larr; Torna ai clienti</a>
+    <h1 class="admin-page-title h3 mt-1 mb-0">{{ customer ? displayName(customer) : 'Cliente' }}</h1>
+    <p class="text-muted small mb-0" *ngIf="customer">
+      Ruolo <span class="role-badge role-badge--user ms-1">{{ customer.role_label || customer.role || 'user' }}</span>
+      <span class="ms-2" *ngIf="customer.orders_count != null">· {{ customer.orders_count }} ordini</span>
+    </p>
+  </div>
+  <div class="d-flex gap-2" *ngIf="customer && !loading">
+    <a class="btn btn-sm btn-outline-secondary" [routerLink]="['/admin/utenti', customer.id]" title="Apri in Utenti">
+      <i class="bi bi-person-gear me-1"></i>Apri in Utenti
+    </a>
+    <button type="button" class="btn btn-admin-primary btn-sm" *ngIf="!editing" (click)="startEdit()">
+      <i class="bi bi-pencil me-1"></i>Modifica anagrafica
+    </button>
+  </div>
+</div>
+
+<app-loading-spinner *ngIf="loading"></app-loading-spinner>
+<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+<div class="alert alert-success" *ngIf="success">{{ success }}</div>
+
+<ng-container *ngIf="customer && !loading">
+  <!-- Anagrafica view -->
+  <div class="admin-card p-3 p-md-4 mb-3" *ngIf="!editing">
+    <h2 class="h6 text-uppercase text-muted mb-3">Anagrafica</h2>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">Nome</div>
+        <div class="admin-anagrafica-value">{{ customer.first_name || '—' }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">Cognome</div>
+        <div class="admin-anagrafica-value">{{ customer.last_name || '—' }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">Nome visualizzato</div>
+        <div class="admin-anagrafica-value">{{ customer.name || '—' }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">Email</div>
+        <div class="admin-anagrafica-value">{{ customer.email || '—' }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">Telefono</div>
+        <div class="admin-anagrafica-value">{{ customer.phone || '—' }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">Cellulare</div>
+        <div class="admin-anagrafica-value">{{ customer.phone_mobile || '—' }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">Codice fiscale</div>
+        <div class="admin-anagrafica-value">{{ customer.codice_fiscale || '—' }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">Data di nascita</div>
+        <div class="admin-anagrafica-value">
+          {{ customer.date_of_birth ? (customer.date_of_birth | date: 'dd/MM/yyyy') : '—' }}
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">Registrato</div>
+        <div class="admin-anagrafica-value">{{ customer.created_at | date: 'dd/MM/yyyy' }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">Marketing</div>
+        <div class="admin-anagrafica-value">
+          <span class="badge" [class.text-bg-success]="customer.marketing_opt_in" [class.text-bg-secondary]="!customer.marketing_opt_in">
+            {{ customer.marketing_opt_in ? 'Opt-in' : 'No' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="h6 text-uppercase text-muted mb-3 mt-4">Dati fatturazione</h2>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">Ragione sociale</div>
+        <div class="admin-anagrafica-value">{{ customer.company_name || '—' }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">Partita IVA</div>
+        <div class="admin-anagrafica-value">{{ customer.vat_number || '—' }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">PEC</div>
+        <div class="admin-anagrafica-value">{{ customer.pec || '—' }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-anagrafica-label">Codice SDI</div>
+        <div class="admin-anagrafica-value">{{ customer.sdi_code || '—' }}</div>
+      </div>
+      <div class="col-12">
+        <div class="admin-anagrafica-label">Note</div>
+        <div class="admin-anagrafica-value">{{ customer.notes || '—' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anagrafica edit -->
+  <form class="admin-card p-3 p-md-4 mb-3" *ngIf="editing" [formGroup]="form" (ngSubmit)="save()">
+    <h2 class="admin-section-title"><i class="bi bi-person-vcard"></i> Modifica anagrafica</h2>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Nome</label>
+        <div class="admin-input">
+          <i class="bi bi-person"></i>
+          <input class="form-control" formControlName="first_name" placeholder="Mario" />
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Cognome</label>
+        <div class="admin-input">
+          <i class="bi bi-person"></i>
+          <input class="form-control" formControlName="last_name" placeholder="Rossi" />
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Email</label>
+        <div class="admin-input">
+          <i class="bi bi-envelope"></i>
+          <input type="email" class="form-control" formControlName="email" placeholder="mario.rossi@email.it" />
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Telefono</label>
+        <div class="admin-input">
+          <i class="bi bi-telephone"></i>
+          <input class="form-control" formControlName="phone" placeholder="+39 095 …" />
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Cellulare</label>
+        <div class="admin-input">
+          <i class="bi bi-phone"></i>
+          <input class="form-control" formControlName="phone_mobile" placeholder="+39 3xx …" />
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Codice fiscale</label>
+        <div class="admin-input">
+          <i class="bi bi-card-text"></i>
+          <input class="form-control text-uppercase" formControlName="codice_fiscale" maxlength="16" placeholder="RSSMRA80A01C351X" />
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Data di nascita</label>
+        <div class="admin-input">
+          <i class="bi bi-calendar-event"></i>
+          <input type="date" class="form-control" formControlName="date_of_birth" />
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Ragione sociale</label>
+        <div class="admin-input">
+          <i class="bi bi-building"></i>
+          <input class="form-control" formControlName="company_name" placeholder="Azienda Srl" />
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Partita IVA</label>
+        <div class="admin-input">
+          <i class="bi bi-receipt"></i>
+          <input class="form-control" formControlName="vat_number" placeholder="IT01234567890" />
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">PEC</label>
+        <div class="admin-input">
+          <i class="bi bi-envelope-at"></i>
+          <input type="email" class="form-control" formControlName="pec" placeholder="pec@azienda.it" />
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Codice SDI</label>
+        <div class="admin-input">
+          <i class="bi bi-upc"></i>
+          <input class="form-control text-uppercase" formControlName="sdi_code" maxlength="7" placeholder="XXXXXXX" />
+        </div>
+      </div>
+      <div class="col-md-4 d-flex align-items-end">
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" formControlName="marketing_opt_in" id="mktOpt" />
+          <label class="form-check-label" for="mktOpt">Marketing opt-in</label>
+        </div>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Note</label>
+        <div class="admin-input admin-input--textarea">
+          <i class="bi bi-journal-text"></i>
+          <textarea class="form-control" rows="3" formControlName="notes" placeholder="Note interne sul cliente…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="admin-form-actions">
+      <button type="submit" class="btn btn-admin-primary" [disabled]="saving">
+        <i class="bi bi-check2-circle"></i>{{ saving ? 'Salvataggio…' : 'Salva' }}
+      </button>
+      <button type="button" class="btn btn-admin-secondary" (click)="cancelEdit()" [disabled]="saving">
+        <i class="bi bi-x-lg"></i>Annulla
+      </button>
+    </div>
+  </form>
+
+  <!-- Indirizzi -->
+  <div class="admin-card p-3 p-md-4 mb-3">
+    <h2 class="h6 text-uppercase text-muted mb-3">Indirizzi</h2>
+    <div *ngIf="customer.addresses?.length; else noAddresses" class="row g-3">
+      <div class="col-md-6" *ngFor="let a of customer.addresses">
+        <div class="border rounded-3 p-3 h-100">
+          <div class="d-flex justify-content-between align-items-start mb-1">
+            <strong>{{ a.label || a.recipient_name || 'Indirizzo' }}</strong>
+            <span class="badge text-bg-warning" *ngIf="a.is_default">Default</span>
+          </div>
+          <div class="small">{{ formatAddress(a) }}</div>
+          <div class="small text-muted" *ngIf="a.phone">{{ a.phone }}</div>
+          <div class="small text-muted" *ngIf="a.notes">{{ a.notes }}</div>
+        </div>
+      </div>
+    </div>
+    <ng-template #noAddresses>
+      <p class="text-muted small mb-0">Nessun indirizzo salvato.</p>
+    </ng-template>
+  </div>
+
+  <!-- Ordini -->
+  <div class="admin-card p-3 p-md-4">
+    <h2 class="h6 text-uppercase text-muted mb-3">Ordini recenti</h2>
+    <div class="table-responsive" *ngIf="customer.orders?.length; else noOrders">
+      <table class="table table-sm admin-table mb-0">
+        <thead>
+          <tr>
+            <th>N°</th>
+            <th>Data</th>
+            <th>Stato</th>
+            <th class="text-end">Totale</th>
+            <th class="text-end"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let o of customer.orders">
+            <td><a [routerLink]="['/admin/ordini', o.id]">{{ o.number }}</a></td>
+            <td>{{ o.created_at | date: 'dd/MM/yyyy' }}</td>
+            <td><span class="badge" [ngClass]="statusBadgeClass(o.status)">{{ statusLabel(o.status) }}</span></td>
+            <td class="text-end">{{ money(o.total) }}</td>
+            <td class="text-end">
+              <a class="admin-action-btn admin-action-btn--view" [routerLink]="['/admin/ordini', o.id]" title="Dettaglio">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #noOrders>
+      <p class="text-muted small mb-0">Nessun ordine collegato.</p>
+    </ng-template>
+  </div>
+</ng-container>

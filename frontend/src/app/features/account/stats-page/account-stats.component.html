@@ -1,0 +1,93 @@
+<section class="page-banner">
+  <div class="container container-narrow">
+    <p class="page-banner__eyebrow">Area personale</p>
+    <h1>Le mie statistiche</h1>
+    <ul class="page-banner__crumb">
+      <li><a routerLink="/">Home</a></li>
+      <li class="sep">/</li>
+      <li><a routerLink="/account">Account</a></li>
+      <li class="sep">/</li>
+      <li class="current">Statistiche</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section-pad bg-cream">
+  <div class="container container-narrow">
+    <div class="account-stats card border-0 shadow-sm">
+      <div class="card-body p-4 p-lg-5">
+        <div class="d-flex flex-wrap gap-2 align-items-end justify-content-between mb-4">
+          <div>
+            <h2 class="h4 mb-1">I tuoi ordini</h2>
+            <p class="text-muted small mb-0" *ngIf="payload">
+              Periodo {{ payload.period.from | date: 'dd/MM/yyyy' }} – {{ payload.period.to | date: 'dd/MM/yyyy' }}
+            </p>
+          </div>
+          <div class="d-flex flex-wrap gap-2 align-items-end">
+            <label class="small mb-0">
+              Dal
+              <input type="date" class="form-control form-control-sm" [(ngModel)]="from" />
+            </label>
+            <label class="small mb-0">
+              Al
+              <input type="date" class="form-control form-control-sm" [(ngModel)]="to" />
+            </label>
+            <button type="button" class="btn btn-sm btn-danger" (click)="load()" [disabled]="loading">
+              Applica
+            </button>
+          </div>
+        </div>
+
+        <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+        <div class="alert alert-danger" *ngIf="error && !loading">{{ error }}</div>
+
+        <ng-container *ngIf="customer && !loading">
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3" *ngFor="let card of [
+              { label: 'Ordini', value: customer.orders_count },
+              { label: 'Completati', value: customer.orders_completed },
+              { label: 'Speso', value: money(customer.total_spent) },
+              { label: 'Media ordine', value: money(customer.average_order_value) }
+            ]">
+              <div class="account-stats__kpi">
+                <div class="text-muted small">{{ card.label }}</div>
+                <div class="fs-4 fw-semibold">{{ card.value }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4" *ngIf="customer.last_order as last">
+            <h3 class="h6">Ultimo ordine</h3>
+            <p class="mb-0">
+              <strong>#{{ last.number }}</strong> · {{ money(last.total) }}
+              <span class="text-muted" *ngIf="last.created_at"> · {{ last.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
+            </p>
+          </div>
+
+          <h3 class="h6">I tuoi prodotti preferiti</h3>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr><th>Prodotto</th><th class="text-end">Qty</th><th class="text-end">Speso</th></tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let p of customer.top_products">
+                  <td>{{ p.product_name }}</td>
+                  <td class="text-end">{{ p.qty }}</td>
+                  <td class="text-end">{{ money(p.revenue) }}</td>
+                </tr>
+                <tr *ngIf="!customer.top_products?.length">
+                  <td colspan="3" class="text-muted">Nessun ordine nel periodo selezionato.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </ng-container>
+
+        <div class="alert alert-warning mt-3" *ngIf="!loading && payload && !customer">
+          Queste statistiche sono disponibili per l’account cliente.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

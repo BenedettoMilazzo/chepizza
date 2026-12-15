@@ -1,0 +1,16 @@
+<div class="public-shell d-flex flex-column min-vh-100">
+  <app-top-bar></app-top-bar>
+  <app-header></app-header>
+  <main class="flex-grow-1">
+    <router-outlet></router-outlet>
+  </main>
+  <app-newsletter-band></app-newsletter-band>
+  <app-footer></app-footer>
+  <app-cookie-banner></app-cookie-banner>
+  <app-whatsapp-widget></app-whatsapp-widget>
+  <div class="mobile-order-cta">
+    <a routerLink="/menu" class="theme-btn w-100 shadow">
+      <i class="bi bi-bag-check"></i> Ordina ora
+    </a>
+  </div>
+</div>

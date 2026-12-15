@@ -1,0 +1,751 @@
+// ——— FoodKing-style theme button ———
+.btn-primary,
+.theme-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  vertical-align: middle;
+  font-family: $font-heading;
+  font-size: 1rem;
+  line-height: 1;
+  font-weight: 700;
+  padding: 1.1rem 2.5rem;
+  color: $color-white !important;
+  text-align: center;
+  border-radius: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: none;
+  z-index: 1;
+  background-color: $color-brand;
+  transition: color 0.4s ease;
+  box-shadow: none;
+
+  &::before {
+    position: absolute;
+    content: "";
+    inset: 0;
+    background-color: $color-ink;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.5s ease;
+    z-index: -1;
+  }
+
+  &:hover,
+  &:focus {
+    color: $color-white !important;
+    background-color: $color-brand;
+
+    &::before {
+      transform: scaleX(1);
+      transform-origin: left center;
+    }
+  }
+
+  i {
+    font-size: 1.25rem;
+  }
+
+  @media (max-width: 767.98px) {
+    padding: 0.9rem 1.75rem;
+    font-size: 0.9rem;
+  }
+}
+
+.btn-outline-primary {
+  font-family: $font-heading;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 9px;
+  border-width: 2px;
+  padding: 0.85rem 1.75rem;
+  --bs-btn-color: #{$color-brand};
+  --bs-btn-border-color: #{$color-brand};
+  --bs-btn-hover-bg: #{$color-brand};
+  --bs-btn-hover-border-color: #{$color-brand};
+  --bs-btn-hover-color: #{$color-white};
+}
+
+.btn-dark {
+  font-family: $font-heading;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 9px;
+  padding: 1.1rem 2.5rem;
+  background: $color-ink;
+  border-color: $color-ink;
+
+  &:hover {
+    background: $color-brand;
+    border-color: $color-brand;
+  }
+}
+
+.btn-warning,
+.theme-btn-yellow {
+  font-family: $font-heading;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 9px;
+  padding: 1.1rem 2.5rem;
+  background: $color-cheese !important;
+  border-color: $color-cheese !important;
+  color: $color-ink !important;
+  box-shadow: $shadow-cheese;
+
+  &:hover,
+  &:focus {
+    background: $color-cheese-dark !important;
+    border-color: $color-cheese-dark !important;
+    color: $color-ink !important;
+  }
+}
+
+.btn-light-solid {
+  font-family: $font-heading;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 9px;
+  padding: 1.1rem 2.5rem;
+  background: $color-white !important;
+  border-color: $color-white !important;
+  color: $color-ink !important;
+
+  &:hover {
+    background: $color-brand !important;
+    border-color: $color-brand !important;
+    color: $color-white !important;
+  }
+}
+
+.btn-basil,
+.theme-btn-basil {
+  font-family: $font-heading;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 9px;
+  padding: 1.1rem 2.5rem;
+  background: $color-basil !important;
+  border-color: $color-basil !important;
+  color: $color-white !important;
+
+  &:hover,
+  &:focus {
+    background: $color-basil-light !important;
+    border-color: $color-basil-light !important;
+    color: $color-white !important;
+  }
+}
+
+.btn-whatsapp {
+  background: $color-whatsapp;
+  border-color: $color-whatsapp;
+  color: $color-white;
+  border-radius: 9px;
+  font-family: $font-heading;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  &:hover {
+    background: darken($color-whatsapp, 6%);
+    border-color: darken($color-whatsapp, 6%);
+    color: $color-white;
+  }
+}
+
+.btn-lg {
+  padding: 1.15rem 2.75rem;
+  font-size: 1.05rem;
+}
+
+// ——— Cards ———
+.card-product {
+  border: none;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-soft;
+  background: $color-white;
+  overflow: hidden;
+  height: 100%;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: $shadow-card;
+  }
+
+  h3, .h5 {
+    font-family: $font-heading;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+}
+
+.section-pad {
+  padding-block: 4rem;
+
+  @media (min-width: 992px) {
+    padding-block: 5.5rem;
+  }
+}
+
+// ——— FoodKing inner page banner ———
+.page-banner {
+  position: relative;
+  background:
+    linear-gradient(105deg, rgba($color-ink, 0.92) 0%, rgba($color-ink, 0.75) 50%, rgba($color-ink, 0.55) 100%),
+    url('/assets/brand/gallery-pizza.webp') center/cover no-repeat;
+  color: $color-white;
+  padding: 3.5rem 0 3.25rem;
+  overflow: hidden;
+  text-align: center;
+
+  @media (min-width: 768px) {
+    padding: 4.5rem 0 4rem;
+  }
+
+  .page-banner__eyebrow {
+    display: inline-block;
+    font-family: $font-heading;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $color-brand;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    color: $color-white;
+    font-size: clamp(2.4rem, 6vw, 3.75rem);
+    font-weight: 800;
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+  }
+
+  .page-banner__crumb {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    align-items: center;
+    font-family: $font-heading;
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba($color-white, 0.75);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      color: $color-white;
+      text-decoration: none;
+
+      &:hover {
+        color: $color-brand;
+      }
+    }
+
+    .sep {
+      color: $color-brand;
+    }
+
+    .current {
+      color: $color-brand;
+    }
+  }
+}
+
+
+// Top bar + header styles live in layout component SCSS (FoodKing layout)
+
+// ——— Hero (FoodKing slider style) ———
+.hero {
+  position: relative;
+  min-height: 78vh;
+  display: flex;
+  align-items: center;
+  background:
+    linear-gradient(105deg, rgba($color-ink, 0.92) 0%, rgba($color-ink, 0.7) 45%, rgba($color-ink, 0.35) 100%),
+    url("/assets/brand/gallery-pizza.webp") center/cover no-repeat;
+  color: $color-white;
+  overflow: hidden;
+
+  .hero-eyebrow {
+    display: inline-block;
+    font-family: $font-heading;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $color-brand;
+    margin-bottom: 0.75rem;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  .hero-kicker {
+    font-family: $font-heading;
+    font-weight: 500;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    letter-spacing: 0.04em;
+    text-transform: lowercase;
+    color: rgba($color-white, 0.85);
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    color: $color-white;
+    font-size: clamp(3rem, 9vw, 5.5rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 0.95;
+    margin-bottom: 1.25rem;
+    text-transform: uppercase;
+
+    .text-brand {
+      color: $color-brand;
+    }
+  }
+
+  .lead {
+    color: rgba($color-white, 0.88);
+    max-width: 34rem;
+    font-size: 1.15rem;
+  }
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 1.75rem;
+}
+
+.hero-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-top: 2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba($color-white, 0.85);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  i {
+    color: $color-brand;
+  }
+}
+
+.mobile-order-cta {
+  position: fixed;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1040;
+  display: none;
+
+  @media (max-width: 767.98px) {
+    display: block;
+  }
+
+  .btn {
+    width: 100%;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+}
+
+// ——— Mode cards ———
+.mode-card {
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-white;
+  box-shadow: $shadow-soft;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: $color-brand;
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: $shadow-card;
+    border-color: rgba($color-brand, 0.4);
+  }
+
+  h2 {
+    text-transform: uppercase;
+    font-size: 1.45rem;
+  }
+}
+
+// ——— Category circle cards (FoodKing popular items) ———
+.cat-circle {
+  text-align: center;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+
+  .cat-circle__media {
+    width: 160px;
+    height: 160px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: $color-bg;
+    border: 3px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+
+    i {
+      font-size: 3rem;
+      color: $color-brand;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &:hover .cat-circle__media {
+    border-color: $color-brand;
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(227, 6, 19, 0.2);
+  }
+
+  h3 {
+    font-size: 1.35rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .cat-circle__count {
+    color: $color-muted;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-transform: none;
+  }
+
+  @media (max-width: 575.98px) {
+    .cat-circle__media {
+      width: 120px;
+      height: 120px;
+    }
+  }
+}
+
+// ——— Feature boxes ———
+.fk-feature {
+  text-align: center;
+  padding: 1.5rem 1rem;
+
+  .fk-feature__icon {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: $color-brand;
+    color: $color-white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    margin-bottom: 1.15rem;
+  }
+
+  &:nth-child(3n + 2) .fk-feature__icon {
+    background: $color-cheese;
+    color: $color-ink;
+  }
+
+  &:nth-child(3n) .fk-feature__icon {
+    background: $color-basil;
+    color: $color-white;
+  }
+
+  h3 {
+    font-size: 1.35rem;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: $color-muted;
+    margin-bottom: 0;
+    font-size: 1rem;
+  }
+}
+
+// ——— Offer / promo bands ———
+.offer-band {
+  background: $color-ink;
+  color: $color-white;
+  position: relative;
+  overflow: hidden;
+
+  h2, h3 {
+    color: $color-white;
+  }
+
+  .offer-band__eyebrow {
+    color: $color-cheese;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+}
+
+.badge-cheese,
+.offer-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: $color-cheese;
+  color: $color-ink;
+  font-family: $font-heading;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: $radius-pill;
+  padding: 0.35rem 0.85rem;
+  box-shadow: $shadow-cheese;
+}
+
+.badge-basil {
+  display: inline-flex;
+  align-items: center;
+  background: $color-basil-soft;
+  color: $color-basil;
+  font-weight: 700;
+  border-radius: $radius-pill;
+  padding: 0.3rem 0.75rem;
+}
+
+.delivery-band {
+  background: $color-brand;
+  color: $color-white;
+  position: relative;
+  overflow: hidden;
+
+  h2 {
+    color: $color-white;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+  }
+
+  .section-eyebrow {
+    color: $color-white;
+    opacity: 0.9;
+  }
+}
+
+// Footer styles live in footer.component.scss (FoodKing layout)
+
+.price {
+  font-weight: 800;
+  color: $color-brand;
+  font-family: $font-heading;
+  font-size: 1.4rem;
+  letter-spacing: 0.02em;
+}
+
+.empty-state,
+.error-state,
+.loading-state {
+  text-align: center;
+  padding: $space-5 $space-3;
+  color: $color-muted;
+}
+
+.feature-icon {
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 50%;
+  background: $color-brand-soft;
+  color: $color-brand;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.feature-icon--dark {
+  background: rgba($color-ink, 0.08);
+  color: $color-ink;
+}
+
+.feature-icon--green {
+  background: $color-brand-soft;
+  color: $color-brand;
+}
+
+.feature-tile {
+  border-radius: $radius-lg;
+  overflow: hidden;
+  background: $color-white;
+  border: 1px solid $color-border;
+  box-shadow: $shadow-soft;
+  height: 100%;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: $shadow-card;
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .feature-tile__body {
+    padding: 1.15rem 1.2rem 1.35rem;
+
+    h3 {
+      font-size: 1.25rem;
+    }
+  }
+}
+
+// Marquee strip (FoodKing popular dishes ticker)
+.fk-marquee {
+  background: $color-ink;
+  color: $color-white;
+  overflow: hidden;
+  padding: 0.85rem 0;
+  white-space: nowrap;
+
+  .fk-marquee__track {
+    display: inline-flex;
+    gap: 3rem;
+    animation: fk-marquee 28s linear infinite;
+    font-family: $font-heading;
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  i {
+    color: $color-brand;
+    margin-right: 0.5rem;
+  }
+}
+
+@keyframes fk-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+// ——— Auth / form cards ———
+.fk-auth-card {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  padding: 2rem 1.75rem;
+
+  @media (min-width: 768px) {
+    padding: 2.5rem;
+  }
+
+  .form-label {
+    font-family: $font-heading;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.9rem;
+  }
+
+  .form-control {
+    border-radius: 9px;
+    border-color: $color-border;
+    padding: 0.75rem 1rem;
+    font-size: 1.05rem;
+
+    &:focus {
+      border-color: $color-brand;
+      box-shadow: 0 0 0 0.2rem rgba($color-brand, 0.15);
+    }
+  }
+}
+
+// Checkout step pills (FoodKing style)
+.checkout-steps {
+  .step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: $font-heading;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.55rem 1rem;
+    border-radius: $radius-pill;
+    background: $color-white;
+    border: 2px solid $color-border;
+    color: $color-muted;
+
+    .num {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      background: $color-bg;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    &.active {
+      border-color: $color-brand;
+      color: $color-ink;
+
+      .num {
+        background: $color-brand;
+        color: $color-white;
+      }
+    }
+
+    &.done {
+      border-color: $color-ink;
+      color: $color-ink;
+
+      .num {
+        background: $color-ink;
+        color: $color-white;
+      }
+    }
+  }
+}

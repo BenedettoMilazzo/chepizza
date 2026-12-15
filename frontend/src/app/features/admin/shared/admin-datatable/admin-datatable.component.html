@@ -1,0 +1,157 @@
+<div class="admin-dt">
+  <div class="admin-dt__toolbar">
+    <div class="admin-dt__search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input
+        type="search"
+        class="form-control form-control-sm admin-dt__search-input"
+        placeholder="Cerca nella tabella…"
+        [(ngModel)]="search"
+        (ngModelChange)="page = 1"
+      />
+    </div>
+    <div class="admin-dt__actions btn-group" role="group">
+      <button type="button" class="btn btn-sm admin-dt__tool" (click)="exportCsv()" title="Esporta CSV">
+        <i class="bi bi-filetype-csv"></i>
+      </button>
+      <button type="button" class="btn btn-sm admin-dt__tool" (click)="exportExcel()" title="Esporta Excel">
+        <i class="bi bi-file-earmark-excel"></i>
+      </button>
+      <button type="button" class="btn btn-sm admin-dt__tool" (click)="exportPdf()" title="Esporta PDF">
+        <i class="bi bi-file-earmark-pdf"></i>
+      </button>
+      <button type="button" class="btn btn-sm admin-dt__tool" (click)="print()" title="Stampa">
+        <i class="bi bi-printer"></i>
+      </button>
+      <label *ngIf="showImport" class="btn btn-sm admin-dt__tool mb-0" title="Importa CSV">
+        <i class="bi bi-upload"></i>
+        <input type="file" accept=".csv,text/csv" hidden (change)="onImportFile($event)" />
+      </label>
+      <button
+        *ngIf="selectable"
+        type="button"
+        class="btn btn-sm admin-dt__tool admin-dt__tool--danger"
+        [disabled]="!selected.size"
+        (click)="onDelete()"
+        [attr.title]="selected.size ? 'Elimina selezionati (' + selected.size + ')' : 'Seleziona righe da eliminare'"
+      >
+        <i class="bi bi-trash3"></i>
+        <span class="admin-dt__sel-count" *ngIf="selected.size">{{ selected.size }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="admin-dt__card">
+    <div class="admin-dt__meta" *ngIf="title || filtered.length">
+      <span class="admin-dt__title" *ngIf="title">{{ title }}</span>
+      <span class="admin-dt__count">{{ filtered.length }} record</span>
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading; else loadingTpl">
+      <table class="table admin-dt__table mb-0">
+        <thead>
+          <tr>
+            <th *ngIf="selectable" class="admin-dt__check">
+              <input
+                type="checkbox"
+                class="form-check-input"
+                [checked]="allPageSelected"
+                (change)="togglePage($any($event.target).checked)"
+                aria-label="Seleziona pagina"
+              />
+            </th>
+            <th
+              *ngFor="let col of columns"
+              [class]="col.className"
+              [class.admin-dt__th--sortable]="col.sortable !== false"
+              [class.admin-dt__th--sorted]="sortKey === col.key"
+              (click)="toggleSort(col)"
+            >
+              <span class="admin-dt__th-label">
+                {{ col.label }}
+                <i
+                  *ngIf="col.sortable !== false"
+                  class="bi admin-dt__sort"
+                  [ngClass]="
+                    sortKey === col.key
+                      ? sortDir === 'asc'
+                        ? 'bi-sort-up-alt'
+                        : 'bi-sort-down'
+                      : 'bi-arrow-down-up'
+                  "
+                ></i>
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of pageRows" [class.is-selected]="isSelected(row)">
+            <td *ngIf="selectable" class="admin-dt__check">
+              <input
+                type="checkbox"
+                class="form-check-input"
+                [checked]="isSelected(row)"
+                (change)="toggleRow(row, $any($event.target).checked)"
+                aria-label="Seleziona riga"
+              />
+            </td>
+            <td *ngFor="let col of columns" [class]="col.className">
+              <ng-container *ngIf="col.cellTemplate; else plain">
+                <ng-container *ngTemplateOutlet="col.cellTemplate; context: { $implicit: row }"></ng-container>
+              </ng-container>
+              <ng-template #plain>
+                <span class="admin-dt__cell">{{ cellValue(row, col) }}</span>
+              </ng-template>
+            </td>
+          </tr>
+          <tr *ngIf="!pageRows.length">
+            <td [attr.colspan]="columns.length + (selectable ? 1 : 0)" class="admin-dt__empty">
+              <i class="bi bi-inbox"></i>
+              <span>{{ emptyMessage }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #loadingTpl>
+      <div class="admin-dt__loading">
+        <div class="spinner-border spinner-border-sm text-danger" role="status"></div>
+        <span>Caricamento…</span>
+      </div>
+    </ng-template>
+
+    <div class="admin-dt__pager" *ngIf="filtered.length > pageSize">
+      <span class="small text-muted">
+        {{ pageRangeLabel }}
+      </span>
+      <div class="admin-dt__pager-btns">
+        <button type="button" class="btn btn-sm admin-dt__page-btn" [disabled]="page <= 1" (click)="goPage(1)" title="Prima">
+          <i class="bi bi-chevron-double-left"></i>
+        </button>
+        <button type="button" class="btn btn-sm admin-dt__page-btn" [disabled]="page <= 1" (click)="goPage(page - 1)" title="Precedente">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <span class="admin-dt__page-num">{{ page }} / {{ totalPages }}</span>
+        <button
+          type="button"
+          class="btn btn-sm admin-dt__page-btn"
+          [disabled]="page >= totalPages"
+          (click)="goPage(page + 1)"
+          title="Successiva"
+        >
+          <i class="bi bi-chevron-right"></i>
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm admin-dt__page-btn"
+          [disabled]="page >= totalPages"
+          (click)="goPage(totalPages)"
+          title="Ultima"
+        >
+          <i class="bi bi-chevron-double-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

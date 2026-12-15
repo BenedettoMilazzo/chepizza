@@ -1,0 +1,209 @@
+<footer class="footer-section">
+  <img class="footer-shape footer-shape--burger" src="assets/brand/fk/burger-shape-3.png" alt="" aria-hidden="true" />
+  <img class="footer-shape footer-shape--fry" src="assets/brand/fk/fry-shape-2.png" alt="" aria-hidden="true" />
+
+  <div class="container container-narrow">
+    <div class="footer-widgets-wrapper">
+      <div class="row">
+        <ng-container *ngFor="let colId of columnOrder">
+          <div [class]="columnClass(colId)" *ngIf="isColumnVisible(colId)">
+            <ng-container [ngSwitch]="colId">
+              <div class="single-footer-widget" *ngSwitchCase="'brand'">
+                <div class="widget-head">
+                  <a class="footer-logo" routerLink="/">
+                    <img
+                      *ngIf="logoReady && logoUrl"
+                      [src]="logoUrl"
+                      [attr.width]="logoHeight"
+                      [attr.height]="logoHeight"
+                      [ngStyle]="logoStyles"
+                      alt="Che Pizza!"
+                    />
+                    <span
+                      *ngIf="!logoReady || !logoUrl"
+                      class="footer-logo__slot"
+                      [style.width.px]="logoHeight"
+                      [style.height.px]="logoHeight"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="footer-logo__text">
+                      <span class="footer-logo__che">Che</span> Pizza!
+                    </span>
+                  </a>
+                </div>
+                <div class="footer-content">
+                  <p>{{ aboutText }}</p>
+                  <span *ngIf="collaborateText">{{ collaborateText }}</span><br *ngIf="collaborateText" />
+                  <a
+                    class="link"
+                    [href]="'mailto:' + (restaurant?.email || 'info@chepizza.local')"
+                  >{{ restaurant?.email || 'info@chepizza.local' }}</a>
+                  <div class="social-icon d-flex align-items-center" *ngIf="showSocial">
+                    <a [href]="facebookUrl" target="_blank" rel="noopener" aria-label="Facebook">
+                      <i class="bi bi-facebook"></i>
+                    </a>
+                    <a [href]="instagramUrl" target="_blank" rel="noopener" aria-label="Instagram">
+                      <i class="bi bi-instagram"></i>
+                    </a>
+                    <a [href]="whatsappUrl" target="_blank" rel="noopener" aria-label="WhatsApp">
+                      <i class="bi bi-whatsapp"></i>
+                    </a>
+                    <a [href]="phoneUrl" aria-label="Telefono">
+                      <i class="bi bi-telephone"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="single-footer-widget" *ngSwitchCase="'quick_links'">
+                <div class="widget-head">
+                  <h4>{{ quickLinksTitle }}</h4>
+                </div>
+                <ul class="list-items">
+                  <li *ngFor="let link of quickLinks">
+                    <a [routerLink]="link.path">{{ link.label }}</a>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="single-footer-widget" *ngSwitchCase="'account'">
+                <div class="widget-head">
+                  <h4>{{ accountTitle }}</h4>
+                </div>
+                <ul class="list-items">
+                  <li *ngFor="let link of accountLinks">
+                    <a [routerLink]="link.path">{{ link.label }}</a>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="single-footer-widget" *ngSwitchCase="'contacts'">
+                <div class="widget-head">
+                  <h4>{{ addressTitle }}</h4>
+                </div>
+                <div class="footer-address-text" *ngIf="contactRows.length; else contactsFallback">
+                  <div class="footer-contact-row" *ngFor="let row of contactRows">
+                    <h5 *ngIf="row.label">{{ row.label }}</h5>
+                    <h6>
+                      <a
+                        *ngIf="row.href; else contactPlain"
+                        [href]="row.href"
+                        [attr.target]="isExternalHref(row.href) ? '_blank' : null"
+                        [attr.rel]="isExternalHref(row.href) ? 'noopener' : null"
+                      >
+                        <ng-container *ngFor="let line of contactLines(row.value); let last = last">
+                          {{ line }}<br *ngIf="!last" />
+                        </ng-container>
+                      </a>
+                      <ng-template #contactPlain>
+                        <ng-container *ngFor="let line of contactLines(row.value); let last = last">
+                          {{ line }}<br *ngIf="!last" />
+                        </ng-container>
+                      </ng-template>
+                    </h6>
+                  </div>
+                </div>
+                <ng-template #contactsFallback>
+                  <div class="footer-address-text">
+                    <h6 *ngIf="restaurant?.address; else defaultAddress">
+                      {{ restaurant!.address.street }},<br />
+                      <span>{{ restaurant!.address.postal_code }}</span>
+                      {{ restaurant!.address.city }}
+                      ({{ restaurant!.address.province }})
+                    </h6>
+                    <ng-template #defaultAddress>
+                      <h6>
+                        Via Padova 108/110,<br />
+                        <span>95127</span> Catania (CT)
+                      </h6>
+                    </ng-template>
+                    <h5>{{ hoursTitle }}</h5>
+                    <h6>
+                      <ng-container *ngFor="let line of hoursLinesList; let last = last">
+                        {{ line }}<br *ngIf="!last" />
+                      </ng-container>
+                    </h6>
+                  </div>
+                </ng-template>
+              </div>
+
+              <div class="single-footer-widget" *ngSwitchCase="'order'">
+                <div class="widget-head">
+                  <h4>{{ orderTitle }}</h4>
+                </div>
+                <div class="footer-apps-items">
+                  <h5>{{ orderSubtitle }}</h5>
+                  <div class="apps-image d-flex align-items-center flex-wrap gap-2">
+                    <a routerLink="/menu" class="theme-btn theme-btn--sm">
+                      <i class="bi bi-bag-check"></i> Menu
+                    </a>
+                    <a [href]="whatsappUrl" class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener">
+                      <i class="bi bi-whatsapp"></i> WhatsApp
+                    </a>
+                  </div>
+                  <div class="support-text">
+                    <h5>{{ supportTitle }}</h5>
+                    <h3>
+                      <a [href]="supportPhoneHref">{{ supportPhone }}</a>
+                    </h3>
+                  </div>
+                </div>
+              </div>
+
+              <div class="single-footer-widget" *ngSwitchCase="'app'">
+                <div class="widget-head">
+                  <h4>{{ appDownloadLabel }}</h4>
+                </div>
+                <div class="footer-app-download">
+                  <div class="footer-app-download__badges">
+                    <a
+                      *ngIf="playStoreUrl"
+                      class="footer-app-download__badge"
+                      [href]="playStoreUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      [attr.aria-label]="appDownloadLabel + ' su Google Play'"
+                    >
+                      <img
+                        src="assets/brand/fk/google-play.svg"
+                        width="160"
+                        height="48"
+                        alt="Disponibile su Google Play"
+                      />
+                    </a>
+                    <a
+                      *ngIf="appleStoreUrl"
+                      class="footer-app-download__badge"
+                      [href]="appleStoreUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      [attr.aria-label]="appDownloadLabel + ' su App Store'"
+                    >
+                      <img
+                        src="assets/brand/fk/app-store.svg"
+                        width="160"
+                        height="48"
+                        alt="Scarica su App Store"
+                      />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container container-narrow">
+      <div class="footer-bottom-wrapper d-flex align-items-center justify-content-between">
+        <p class="footer-bottom__copy" *ngIf="copyrightHtml" [innerHTML]="copyrightHtml"></p>
+        <div class="card-image" *ngIf="showPaymentCards">
+          <img [src]="paymentCardsImage" alt="Metodi di pagamento" [ngStyle]="paymentCardsStyles" />
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

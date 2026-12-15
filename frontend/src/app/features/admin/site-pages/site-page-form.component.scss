@@ -1,0 +1,9 @@
+@import 'styles/variables';
+
+.settings-block {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-soft;
+  padding: 1.5rem;
+}

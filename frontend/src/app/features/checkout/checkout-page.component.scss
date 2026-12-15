@@ -1,0 +1,147 @@
+.checkout-item-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: #f5f0e8;
+}
+
+.address-autocomplete {
+  position: relative;
+
+  &__input {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #fff;
+    border: 1px solid #e8e0d4;
+    border-radius: 0.75rem;
+    padding: 0 0.85rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    i.bi-geo-alt {
+      color: #c62828;
+      font-size: 1.1rem;
+    }
+
+    .form-control {
+      border: 0;
+      box-shadow: none;
+      padding-left: 0;
+      background: transparent;
+    }
+
+    &:focus-within {
+      border-color: rgba(198, 40, 40, 0.45);
+      box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.12);
+    }
+  }
+
+  &__spinner {
+    color: #8a8178;
+  }
+
+  &__list {
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    top: calc(100% + 0.35rem);
+    margin: 0;
+    padding: 0.35rem;
+    list-style: none;
+    background: #fff;
+    border: 1px solid #e8e0d4;
+    border-radius: 0.85rem;
+    box-shadow: 0 14px 32px rgba(17, 17, 17, 0.12);
+    max-height: 280px;
+    overflow: auto;
+  }
+
+  &__item {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    border-radius: 0.65rem;
+    padding: 0.7rem 0.75rem;
+    color: #1f1b16;
+    font-size: 0.95rem;
+    line-height: 1.35;
+
+    i {
+      color: #c62828;
+      margin-top: 0.15rem;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: #fff5f0;
+      outline: none;
+    }
+  }
+}
+
+.checkout-steps .step-pill {
+  background: #f5f0e8;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  color: #6b6560;
+
+  .num {
+    display: inline-flex;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    background: #e8e0d4;
+    margin-right: 0.25rem;
+    font-weight: 700;
+    font-size: 0.75rem;
+  }
+
+  &.active {
+    background: #c62828;
+    color: #fff;
+    .num {
+      background: rgba(255, 255, 255, 0.25);
+    }
+  }
+
+  &.done {
+    background: #e8f0d8;
+    color: #556b2f;
+  }
+}
+
+.choice-card {
+  border: 1px solid #e8e0d4;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 1rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &.selected {
+    border-color: #c62828;
+    box-shadow: 0 0 0 1px #c62828;
+  }
+}
+
+.summary-card {
+  top: 5.5rem;
+}
+
+.text-tomato {
+  color: #e30613;
+}
+
+.text-olive {
+  color: #2e7d32;
+}

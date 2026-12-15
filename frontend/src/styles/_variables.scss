@@ -1,0 +1,83 @@
+// Che Pizza! — palette dal logo Instagram @chepizzact
+// CHE rosso · PIZZA nero · fetta: formaggio giallo / basilico / crosta beige
+
+// Primari wordmark
+$color-brand: #e30613; // CHE + punta pizza
+$color-brand-dark: #b80510;
+$color-brand-soft: rgba(227, 6, 19, 0.1);
+$color-ink: #111111; // cerchio marchio / PIZZA!
+$color-ink-soft: #2a2a2a;
+$color-black: #000000;
+$color-muted: #5c5c5b;
+$color-white: #ffffff;
+
+// Accenti fetta pizza (logo-mark)
+$color-cheese: #f5c518; // formaggio
+$color-cheese-dark: #d4a40f;
+$color-cheese-soft: rgba(245, 197, 24, 0.18);
+$color-basil: #2e7d32; // foglia
+$color-basil-light: #43a047;
+$color-basil-soft: rgba(46, 125, 50, 0.12);
+$color-crust: #e8c49a; // crosta
+$color-crust-dark: #c9a57a;
+
+// Fondi caldi ispirati alla crosta (non al cream FoodKing freddo)
+$color-bg: #f7f0e6;
+$color-bg-soft: #efe4d4;
+$color-border: #e0d2c0;
+$color-success: $color-basil;
+$color-whatsapp: #25d366;
+
+// Legacy aliases (FoodKing token names remapped → palette logo)
+$color-theme: $color-brand;
+$color-theme-dark: $color-brand-dark;
+$color-theme2: $color-cheese; // offerte / badge (era giallo FoodKing)
+$color-theme2-dark: $color-cheese-dark;
+$color-theme3: $color-white;
+$color-header: $color-ink;
+$color-text: $color-muted;
+$color-cream: $color-bg;
+$color-cream-dark: $color-bg-soft;
+$color-ivory: $color-bg-soft;
+$color-accent: $color-brand;
+$color-tomato: $color-brand;
+$color-tomato-dark: $color-brand-dark;
+$color-olive: $color-basil;
+$color-olive-light: $color-basil-light;
+$color-anthracite: $color-ink;
+
+$font-heading: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+$font-body: "Barlow Condensed", "Segoe UI", system-ui, sans-serif;
+$font-body-alt: "Barlow Condensed", "Segoe UI", system-ui, sans-serif;
+
+$radius-sm: 0.35rem;
+$radius-md: 0.55rem;
+$radius-lg: 0.75rem;
+$radius-pill: 999px;
+
+$shadow-soft: 0 4px 20px rgba(17, 17, 17, 0.06);
+$shadow-card: 0 12px 32px rgba(17, 17, 17, 0.1);
+$shadow-btn: 0 6px 18px rgba(227, 6, 19, 0.28);
+$shadow-cheese: 0 6px 18px rgba(245, 197, 24, 0.35);
+
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 1rem;
+$space-4: 1.5rem;
+$space-5: 2.5rem;
+$space-6: 4rem;
+
+$container-max: 1320px;
+
+// Bootstrap theme map
+$primary: $color-brand;
+$secondary: $color-ink;
+$warning: $color-cheese;
+$success: $color-basil;
+$dark: $color-ink;
+$body-bg: $color-white;
+$body-color: $color-ink;
+$border-radius: $radius-md;
+$font-family-sans-serif: $font-body;
+$headings-font-family: $font-heading;
+$enable-negative-margins: true;

@@ -1,0 +1,75 @@
+@import 'styles/variables';
+
+.account-hub {
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.account-hub__tile {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.1rem;
+  border-radius: 0.85rem;
+  background: $color-bg;
+  border: 1px solid rgba($color-ink, 0.06);
+  text-decoration: none;
+  color: inherit;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    box-shadow: 0 8px 24px rgba($color-ink, 0.08);
+    transform: translateY(-1px);
+    color: inherit;
+  }
+}
+
+.account-hub__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba($color-brand, 0.12);
+  color: $color-brand;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+
+  &--bag {
+    background: rgba($color-cheese, 0.25);
+    color: $color-ink;
+  }
+
+  &--menu {
+    background: rgba($color-basil, 0.15);
+    color: $color-basil;
+  }
+
+  &--stats {
+    background: rgba($color-ink, 0.08);
+    color: $color-ink;
+  }
+}
+
+.account-hub__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  flex: 1;
+
+  strong {
+    font-family: $font-heading;
+    font-weight: 700;
+  }
+
+  span {
+    font-size: 0.92rem;
+  }
+}
+
+.account-hub__chevron {
+  color: rgba($color-ink, 0.35);
+  font-size: 1.1rem;
+}

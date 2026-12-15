@@ -1,0 +1,83 @@
+@import "styles/variables";
+
+@import "bootstrap/scss/bootstrap";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+@import "styles/typography";
+@import "styles/components";
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: $font-body;
+  background-color: $color-white;
+  color: $color-ink;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  transition: color 0.15s ease;
+}
+
+/* SweetAlert2 + Toastr brand tweaks */
+.cp-swal {
+  font-family: $font-body;
+  border-radius: 14px !important;
+}
+
+.cp-swal__actions {
+  gap: 0.35rem;
+}
+
+/* Keep toasts above sticky header / WhatsApp chip */
+#toast-container {
+  z-index: 200000 !important;
+}
+
+#toast-container.toast-top-center {
+  top: 1rem;
+  right: 0;
+  width: 100%;
+  pointer-events: none;
+
+  > div {
+    pointer-events: auto;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+.toast-success {
+  background-color: $color-basil !important;
+}
+
+.toast-error {
+  background-color: $color-brand !important;
+}
+
+.toast-info {
+  background-color: $color-ink !important;
+}
+
+.toast-warning {
+  background-color: $color-cheese !important;
+  color: $color-ink !important;
+}
+
+.container-narrow {
+  max-width: $container-max;
+}
+
+p, li, label, input, textarea, select, .small, small {
+  text-transform: none;
+  letter-spacing: 0;
+}

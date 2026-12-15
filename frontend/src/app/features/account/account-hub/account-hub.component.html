@@ -1,0 +1,67 @@
+<section class="page-banner">
+  <div class="container container-narrow">
+    <p class="page-banner__eyebrow">Area personale</p>
+    <h1>Il mio account</h1>
+    <ul class="page-banner__crumb">
+      <li><a routerLink="/">Home</a></li>
+      <li class="sep">/</li>
+      <li class="current">Account</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section-pad bg-cream">
+  <div class="container container-narrow">
+    <div class="account-hub card border-0 shadow-sm">
+      <div class="card-body p-4 p-lg-5">
+        <p class="text-muted mb-1">Ciao</p>
+        <h2 class="h3 mb-4">{{ displayName }}</h2>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <a routerLink="/account/preferiti" class="account-hub__tile">
+              <span class="account-hub__icon"><i class="bi bi-heart-fill"></i></span>
+              <span class="account-hub__meta">
+                <strong>Preferiti</strong>
+                <span class="text-muted">
+                  {{ wishlistCount === 1 ? '1 prodotto salvato' : wishlistCount + ' prodotti salvati' }}
+                </span>
+              </span>
+              <i class="bi bi-chevron-right account-hub__chevron"></i>
+            </a>
+          </div>
+          <div class="col-md-6">
+            <a routerLink="/carrello" class="account-hub__tile">
+              <span class="account-hub__icon account-hub__icon--bag"><i class="bi bi-bag"></i></span>
+              <span class="account-hub__meta">
+                <strong>Carrello</strong>
+                <span class="text-muted">Continua l’ordine</span>
+              </span>
+              <i class="bi bi-chevron-right account-hub__chevron"></i>
+            </a>
+          </div>
+          <div class="col-md-6">
+            <a routerLink="/menu" class="account-hub__tile">
+              <span class="account-hub__icon account-hub__icon--menu"><i class="bi bi-fire"></i></span>
+              <span class="account-hub__meta">
+                <strong>Menu</strong>
+                <span class="text-muted">Scopri le specialità</span>
+              </span>
+              <i class="bi bi-chevron-right account-hub__chevron"></i>
+            </a>
+          </div>
+          <div class="col-md-6">
+            <a routerLink="/account/statistiche" class="account-hub__tile">
+              <span class="account-hub__icon account-hub__icon--stats"><i class="bi bi-bar-chart-line"></i></span>
+              <span class="account-hub__meta">
+                <strong>Statistiche</strong>
+                <span class="text-muted">Ordini, spese e preferiti</span>
+              </span>
+              <i class="bi bi-chevron-right account-hub__chevron"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

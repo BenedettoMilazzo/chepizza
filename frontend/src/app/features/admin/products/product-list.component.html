@@ -1,0 +1,65 @@
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="admin-page-title h3 mb-0">Prodotti</h1>
+    <p class="text-muted small mb-0">Catalogo menù</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <button
+      type="button"
+      class="btn btn-outline-warning btn-sm"
+      (click)="applyBulkDiscount()"
+      [disabled]="discountBusy"
+      title="Applica sconto % ai prodotti selezionati"
+    >
+      <span *ngIf="discountBusy" class="spinner-border spinner-border-sm me-1"></span>
+      <i class="bi bi-percent me-1" *ngIf="!discountBusy"></i>
+      Sconto selezionati
+    </button>
+    <a routerLink="/admin/prodotti/nuovo" class="btn btn-admin-primary btn-sm">
+      <i class="bi bi-plus-lg me-1"></i>Nuovo prodotto
+    </a>
+  </div>
+</div>
+
+<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+<app-admin-datatable
+  [columns]="columns"
+  [rows]="products"
+  [loading]="loading"
+  title="Prodotti"
+  filename="prodotti-che-pizza"
+  emptyMessage="Nessun prodotto."
+  [showImport]="false"
+  (deleteSelected)="onBulkDelete($event)"
+></app-admin-datatable>
+
+<ng-template #photoTpl let-p>
+  <div class="product-thumb">
+    <img *ngIf="thumbUrl(p) as src" [src]="src" [alt]="p.name" />
+    <span class="product-thumb__empty" *ngIf="!thumbUrl(p)"><i class="bi bi-image"></i></span>
+  </div>
+</ng-template>
+
+<ng-template #availTpl let-p>
+  <div class="form-check form-switch mb-0">
+    <input
+      class="form-check-input"
+      type="checkbox"
+      [checked]="p.is_available"
+      [disabled]="togglingId === p.id"
+      (change)="toggleAvailability(p)"
+    />
+  </div>
+</ng-template>
+
+<ng-template #actionsTpl let-p>
+  <div class="admin-action-btns">
+    <a class="admin-action-btn" [routerLink]="['/admin/prodotti', p.id]" title="Modifica" aria-label="Modifica">
+      <i class="bi bi-pencil"></i>
+    </a>
+    <button type="button" class="admin-action-btn admin-action-btn--danger" (click)="remove(p)" title="Elimina" aria-label="Elimina">
+      <i class="bi bi-trash3"></i>
+    </button>
+  </div>
+</ng-template>

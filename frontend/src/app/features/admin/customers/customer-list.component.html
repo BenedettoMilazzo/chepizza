@@ -1,0 +1,38 @@
+<div class="mb-3">
+  <h1 class="admin-page-title h3 mb-0">Clienti</h1>
+  <p class="text-muted small mb-0">Utenti store con ruolo <strong>user</strong> (stessa tabella utenti)</p>
+</div>
+
+<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+<app-admin-datatable
+  [columns]="columns"
+  [rows]="customers"
+  [loading]="loading"
+  title="Clienti"
+  filename="clienti-che-pizza"
+  emptyMessage="Nessun cliente."
+  [selectable]="false"
+  [showImport]="false"
+></app-admin-datatable>
+
+<ng-template #actionsTpl let-c>
+  <div class="admin-action-btns">
+    <a
+      class="admin-action-btn admin-action-btn--view"
+      [routerLink]="['/admin/clienti', c.id]"
+      title="Dettaglio"
+      aria-label="Dettaglio"
+    >
+      <i class="bi bi-eye"></i>
+    </a>
+    <a
+      class="admin-action-btn"
+      [routerLink]="['/admin/utenti', c.id]"
+      title="Modifica anagrafica"
+      aria-label="Modifica anagrafica"
+    >
+      <i class="bi bi-pencil"></i>
+    </a>
+  </div>
+</ng-template>

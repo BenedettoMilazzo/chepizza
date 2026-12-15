@@ -1,0 +1,66 @@
+@import 'styles/variables';
+
+.menu-search {
+  min-width: min(100%, 300px);
+
+  .form-control,
+  .input-group-text {
+    border-color: $color-border;
+    border-radius: 9px;
+  }
+
+  .input-group-text {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .form-control {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    font-family: $font-heading;
+    font-size: 1.05rem;
+    padding: 0.75rem 1rem;
+
+    &:focus {
+      border-color: $color-brand;
+      box-shadow: 0 0 0 0.2rem rgba($color-brand, 0.15);
+    }
+  }
+}
+
+.fk-normal {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.fk-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fk-filters__btn {
+  font-family: $font-heading;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  border: 2px solid $color-border;
+  background: $color-white;
+  color: $color-ink;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    border-color: $color-brand;
+    color: $color-brand;
+  }
+
+  &.is-active {
+    background: $color-brand;
+    border-color: $color-brand;
+    color: $color-white;
+  }
+}

@@ -1,0 +1,372 @@
+@import 'styles/variables';
+
+.admin-dt {
+  --dt-radius: 14px;
+  --dt-head: #1a1a1a;
+}
+
+.admin-dt__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+.admin-dt__search {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 320px;
+
+  i {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: $color-muted;
+    font-size: 0.9rem;
+    pointer-events: none;
+  }
+}
+
+.admin-dt__search-input {
+  padding-left: 2.25rem;
+  border-radius: 999px;
+  border-color: $color-border;
+  background: $color-white;
+  min-height: 2.35rem;
+
+  &:focus {
+    border-color: $color-brand;
+    box-shadow: 0 0 0 0.2rem rgba($color-brand, 0.12);
+  }
+}
+
+.admin-dt__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.admin-dt__tool {
+  width: 2.35rem;
+  height: 2.35rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid $color-border;
+  background: $color-white;
+  color: $color-ink;
+  position: relative;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+
+  i {
+    font-size: 1rem;
+  }
+
+  &:hover:not(:disabled) {
+    background: $color-bg;
+    border-color: darken($color-border, 8%);
+    color: $color-brand;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+  }
+
+  &--danger {
+    color: $color-brand;
+
+    &:hover:not(:disabled) {
+      background: $color-brand-soft;
+      border-color: rgba($color-brand, 0.35);
+      color: $color-brand-dark;
+    }
+  }
+}
+
+.admin-dt__sel-count {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: $color-brand;
+  color: $color-white;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+  text-align: center;
+}
+
+.admin-dt__card {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: var(--dt-radius);
+  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.06);
+  overflow: hidden;
+}
+
+.admin-dt__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1.15rem;
+  border-bottom: 1px solid $color-border;
+  background: linear-gradient(180deg, $color-bg 0%, $color-white 100%);
+}
+
+.admin-dt__title {
+  font-family: $font-heading;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $color-ink;
+}
+
+.admin-dt__count {
+  font-size: 0.8rem;
+  color: $color-muted;
+  background: $color-bg-soft;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+}
+
+.admin-dt__table {
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+
+  thead th {
+    background: var(--dt-head);
+    color: $color-white;
+    font-family: $font-heading;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 0;
+    padding: 0.9rem 1rem;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  tbody td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba($color-border, 0.85);
+    vertical-align: middle;
+    font-size: 0.95rem;
+    color: $color-ink;
+  }
+
+  tbody tr {
+    transition: background 0.12s ease;
+
+    &:hover {
+      background: rgba($color-cheese, 0.08);
+    }
+
+    &.is-selected {
+      background: $color-brand-soft;
+    }
+
+    &:last-child td {
+      border-bottom: 0;
+    }
+  }
+}
+
+.admin-dt__check {
+  width: 2.75rem;
+  text-align: center;
+}
+
+.admin-dt__th--sortable {
+  cursor: pointer;
+  user-select: none;
+
+  &:hover .admin-dt__th-label {
+    color: $color-cheese;
+  }
+}
+
+.admin-dt__th--sorted .admin-dt__th-label {
+  color: $color-cheese;
+}
+
+.admin-dt__th-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.admin-dt__sort {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.admin-dt__cell {
+  display: inline-block;
+  max-width: 28rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-dt__empty {
+  text-align: center;
+  padding: 2.5rem 1rem !important;
+  color: $color-muted;
+
+  i {
+    display: block;
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.55;
+  }
+}
+
+.admin-dt__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 2.5rem 1rem;
+  color: $color-muted;
+}
+
+.admin-dt__pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1.1rem;
+  border-top: 1px solid $color-border;
+  background: $color-bg;
+}
+
+.admin-dt__pager-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.admin-dt__page-btn {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid $color-border;
+  background: $color-white;
+  color: $color-ink;
+
+  &:hover:not(:disabled) {
+    border-color: $color-brand;
+    color: $color-brand;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.admin-dt__page-num {
+  font-size: 0.85rem;
+  font-weight: 600;
+  min-width: 4rem;
+  text-align: center;
+}
+
+/* Shared icon action buttons used by list templates */
+:host ::ng-deep .admin-action-btns {
+  display: inline-flex;
+  gap: 0.35rem;
+  justify-content: flex-end;
+}
+
+:host ::ng-deep .admin-action-btn {
+  width: 2.15rem;
+  height: 2.15rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid $color-border;
+  background: $color-white;
+  color: $color-ink;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  i {
+    font-size: 0.95rem;
+  }
+
+  &:hover {
+    background: $color-bg;
+    color: $color-brand;
+    border-color: rgba($color-brand, 0.35);
+  }
+
+  &--danger {
+    color: $color-brand;
+
+    &:hover {
+      background: $color-brand-soft;
+      color: $color-brand-dark;
+    }
+  }
+
+  &--view:hover {
+    color: $color-basil;
+    border-color: rgba($color-basil, 0.4);
+  }
+}
+
+:host ::ng-deep .role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: $font-heading;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+
+  &--admin {
+    background: $color-brand;
+    color: $color-white;
+  }
+  &--editor {
+    background: $color-ink;
+    color: $color-white;
+  }
+  &--rider {
+    background: $color-cheese;
+    color: $color-ink;
+  }
+  &--pizzaiolo {
+    background: $color-basil;
+    color: $color-white;
+  }
+  &--user,
+  &--customer {
+    background: $color-bg-soft;
+    color: $color-ink;
+    border: 1px solid $color-border;
+  }
+}

@@ -1,0 +1,29 @@
+@import 'styles/variables';
+
+.product-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: $color-bg;
+  border: 1px solid $color-border;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &__empty {
+    color: $color-muted;
+    font-size: 1.1rem;
+  }
+}
+
+:host ::ng-deep .admin-dt__photo-col {
+  width: 64px;
+}

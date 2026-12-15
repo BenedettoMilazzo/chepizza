@@ -1,0 +1,189 @@
+<section class="page-banner">
+  <div class="container container-narrow">
+    <nav class="breadcrumb mb-2" aria-label="breadcrumb">
+      <a routerLink="/">{{ 'nav.home' | t }}</a>
+      <span>/</span>
+      <span>{{ 'book.crumb' | t }}</span>
+    </nav>
+    <h1 class="h2 mb-0">{{ 'book.title' | t }}</h1>
+    <p class="mb-0 opacity-75">{{ 'book.subtitle' | t }}</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 justify-content-center" *ngIf="!done; else doneTpl">
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm reservation-card">
+          <div class="card-body p-4 p-md-5">
+            <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+            <form [formGroup]="form" (ngSubmit)="submit()">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="resName">{{ 'book.name' | t }} *</label>
+                  <input id="resName" class="form-control" formControlName="name" autocomplete="name" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="resPhone">{{ 'book.phone' | t }} *</label>
+                  <input id="resPhone" class="form-control" formControlName="phone" autocomplete="tel" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="resEmail">{{ 'book.email' | t }}</label>
+                  <input id="resEmail" type="email" class="form-control" formControlName="email" autocomplete="email" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="resGuests">{{ 'book.guests' | t }} *</label>
+                  <input id="resGuests" type="number" min="1" max="20" class="form-control" formControlName="guests" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="resDate">{{ 'book.date' | t }} *</label>
+                  <input id="resDate" type="date" class="form-control" formControlName="date" [min]="minDate" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="resTime">{{ 'book.time' | t }} *</label>
+                  <select id="resTime" class="form-select" formControlName="time">
+                    <option *ngFor="let s of slots" [value]="s.value">{{ s.labelKey | t }}</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="resNotes">{{ 'book.notes' | t }}</label>
+                  <textarea
+                    id="resNotes"
+                    rows="3"
+                    class="form-control"
+                    formControlName="notes"
+                    [placeholder]="'book.notes_ph' | t"
+                  ></textarea>
+                </div>
+                <div class="col-12">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="resPrivacy" formControlName="privacy" />
+                    <label class="form-check-label" for="resPrivacy">
+                      {{ 'book.privacy' | t }}
+                      <a routerLink="/privacy" target="_blank">{{ 'book.privacy_link' | t }}</a> *
+                    </label>
+                  </div>
+                </div>
+                <div class="col-12 d-lg-none" *ngIf="showFloorMap">
+                  <div class="alert alert-light border small mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    {{ 'book.floor_hint' | t }}
+                    <span *ngIf="selectedTable">
+                      —
+                      <strong>{{ 'book.table' | t }} {{ selectedTable.number }}</strong>
+                      ({{ selectedTable.seats }} {{ 'book.seats' | t }})
+                    </span>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <button
+                    type="submit"
+                    class="btn theme-btn w-100"
+                    [disabled]="submitting || !selectedTableId || selectableCount === 0"
+                  >
+                    <span *ngIf="submitting" class="spinner-border spinner-border-sm me-1"></span>
+                    {{ 'book.submit' | t }}
+                  </button>
+                  <p class="small text-muted mt-2 mb-0" *ngIf="!selectedTableId">
+                    {{ 'book.floor_need_table' | t }}
+                  </p>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5" *ngIf="floorLoading || showFloorMap">
+        <div class="card border-0 shadow-sm reservation-card reservation-floor-card">
+          <div class="card-body p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <div>
+                <h2 class="h5 mb-1">{{ 'book.floor_title' | t }}</h2>
+                <p class="small text-muted mb-0">{{ 'book.floor_hint' | t }}</p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                *ngIf="selectedTable"
+                (click)="clearTable()"
+              >
+                {{ 'book.floor_clear' | t }}
+              </button>
+            </div>
+
+            <div *ngIf="floorLoading" class="text-center text-muted py-5">
+              <span class="spinner-border spinner-border-sm me-2"></span>
+              {{ 'common.loading' | t }}
+            </div>
+
+            <ng-container *ngIf="!floorLoading && showFloorMap">
+              <div
+                class="floor-map"
+                role="listbox"
+                [attr.aria-label]="'book.floor_title' | t"
+              >
+                <img [src]="floorPlanUrl" alt="" />
+                <button
+                  type="button"
+                  class="floor-marker"
+                  *ngFor="let t of floorTables"
+                  role="option"
+                  [attr.aria-selected]="selectedTableId === t.id"
+                  [attr.aria-disabled]="!isSelectable(t)"
+                  [disabled]="!isSelectable(t)"
+                  [class.floor-marker--active]="selectedTableId === t.id"
+                  [class.floor-marker--busy]="isBooked(t)"
+                  [class.floor-marker--small]="!isBooked(t) && !fitsGuests(t)"
+                  [ngStyle]="markerStyle(t)"
+                  [title]="markerTitle(t)"
+                  (click)="selectTable(t)"
+                >
+                  <span class="floor-marker__num">{{ t.number }}</span>
+                  <span class="floor-marker__seats" *ngIf="isBooked(t)">{{
+                    'book.floor_busy' | t
+                  }}</span>
+                  <span class="floor-marker__seats" *ngIf="!isBooked(t) && !fitsGuests(t)">{{
+                    'book.floor_small' | t
+                  }}</span>
+                  <span class="floor-marker__seats" *ngIf="isSelectable(t)"
+                    ><i class="bi bi-people-fill"></i> {{ t.seats }}</span
+                  >
+                </button>
+              </div>
+
+              <p class="small mt-3 mb-0" *ngIf="selectedTable; else noPref">
+                <i class="bi bi-check2-circle text-success me-1"></i>
+                {{ 'book.floor_selected' | t }}:
+                <strong>{{ 'book.table' | t }} {{ selectedTable.number }}</strong>
+                <span *ngIf="selectedTable.label"> ({{ selectedTable.label }})</span>
+                — {{ selectedTable.seats }} {{ 'book.seats' | t }}
+              </p>
+              <ng-template #noPref>
+                <p class="small text-muted mt-3 mb-0" *ngIf="selectableCount > 0">
+                  {{ 'book.floor_optional' | t }}
+                </p>
+                <p class="small text-danger mt-3 mb-0" *ngIf="selectableCount === 0">
+                  {{ 'book.floor_full' | t }}
+                </p>
+              </ng-template>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #doneTpl>
+      <div class="row justify-content-center">
+        <div class="col-lg-7">
+          <div class="card border-0 shadow-sm reservation-card text-center p-5">
+            <i class="bi bi-check-circle-fill text-success fs-1 mb-3"></i>
+            <h2 class="h4">{{ 'book.success' | t }}</h2>
+            <p class="text-muted mb-4">{{ 'book.success_body' | t }}</p>
+            <a routerLink="/menu" class="btn theme-btn">{{ 'book.go_menu' | t }}</a>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</section>
